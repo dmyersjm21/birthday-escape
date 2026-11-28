@@ -136,12 +136,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 .welcome-plane { position: absolute; width: clamp(68px,8.5vw,144px); height: auto; left:87%; top:54%; transform:translate(-50%,-50%) rotate(7deg); filter:drop-shadow(0 3px 5px #28152988); }
 .welcome-fleck { position:absolute; top:var(--y); left:var(--x); width:clamp(6px,.5vw,8px); height:clamp(9px,.75vw,12px); border-radius:1px; background:#ffd493; opacity:0; }
 .welcome-fleck:nth-child(odd) {background:#ffacae;}
-@media (prefers-reduced-motion: reduce) {
-  .welcome-fleck { opacity: .9; transform: translateY(6px) rotate(-28deg); }
-  .welcome-fleck:nth-child(3n) { transform: translateY(20px) rotate(35deg); }
-  .welcome-fleck:nth-child(3n + 1) { transform: translateY(32px) rotate(-60deg); }
-}
-/* Only the flight can opt into motion when the visitor taps the plane. */
+/* Start the welcome flight at first paint, independently of audio and the other animations. */
 .flight-playing .welcome-plane { animation: sky-crossing 8s linear infinite both !important; }
 .flight-playing .welcome-fleck { animation: sky-confetti 8s ease-in var(--delay) infinite both !important; }
 .flight-playing .replay-caption { animation: reveal-replay 8s linear infinite both !important; }
@@ -341,7 +336,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <path fill="#322236" d="M0 174Q65 171 121 199T241 217Q310 217 380 245H0Z"/><g color="#231a2a"><g transform="translate(56 60) scale(1.13) rotate(5)"><g class="palm-sway" style="--sway-time:5.8s;--sway-delay:-3.7s"><use href="#shore-palm"/></g></g></g><path fill="#231a2a" d="M0 194Q65 181 128 210T249 233Q307 229 380 245H0Z"/></svg>
 <button id="preview-star" type="button" aria-label="Top-left star" aria-haspopup="dialog"><span aria-hidden="true">✦</span></button><svg class="island-edge island-east" viewBox="0 0 380 245" aria-hidden="true"><path fill="#483044" d="M0 150Q44 145 102 175T208 198Q250 177 326 219L380 245H0Z"/>
   <g color="#392538"><g transform="translate(116 123) rotate(-9) scale(.64)"><g class="palm-sway" style="--sway-time:5.1s;--sway-delay:-2.8s"><use href="#shore-palm"/></g></g></g><g color="#291c2b"><g transform="translate(54 62) rotate(-7) scale(1.06)"><g class="palm-sway" style="--sway-time:6.3s;--sway-delay:-0.4s"><use href="#shore-palm"/></g></g></g><path fill="#291c2b" d="M0 191Q77 180 143 212T278 232Q345 232 380 245H0Z"/></svg><div class="welcome-stars" aria-hidden="true"><i style="--x:6%;--y:25%;--s:13px;--period:3s;--delay:-0.00s"></i><i style="--x:13%;--y:49%;--s:7px;--period:3.6s;--delay:-0.76s"></i><i style="--x:21%;--y:33%;--s:14px;--period:4.2s;--delay:-1.52s"></i><i style="--x:4%;--y:63%;--s:6px;--period:4.8s;--delay:-2.28s"></i><i style="--x:30%;--y:14%;--s:8px;--period:3s;--delay:-3.04s"></i><i style="--x:12%;--y:11%;--s:5px;--period:3.6s;--delay:-3.80s"></i><i style="--x:25%;--y:72%;--s:7px;--period:4.2s;--delay:-4.56s"></i><i style="--x:93%;--y:23%;--s:13px;--period:4.8s;--delay:-5.32s"></i><i style="--x:80%;--y:28%;--s:8px;--period:3s;--delay:-6.08s"></i><i style="--x:87%;--y:46%;--s:16px;--period:3.6s;--delay:-6.84s"></i><i style="--x:96%;--y:61%;--s:6px;--period:4.2s;--delay:-7.60s"></i><i style="--x:73%;--y:67%;--s:9px;--period:4.8s;--delay:-8.36s"></i><i style="--x:69%;--y:14%;--s:5px;--period:3s;--delay:-9.12s"></i><i style="--x:16%;--y:62%;--s:5px;--period:3.6s;--delay:-9.88s"></i><i style="--x:92%;--y:8%;--s:6px;--period:4.2s;--delay:-10.64s"></i><i style="--x:77%;--y:81%;--s:6px;--period:4.8s;--delay:-11.40s"></i></div><div class="wrap"><div class="welcome-date">
-  <div class="welcome-flight">
+  <div class="welcome-flight flight-playing">
   <svg aria-hidden="true" class="flight-trace" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M80 68 Q480 -6 870 54" fill="none" stroke="#f3c88c" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="2 7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>
   <button class="welcome-plane" id="replay-flight" type="button" aria-label="Replay the flight and One More Dance"><svg viewBox="0 0 144 90" aria-hidden="true">
     <defs><linearGradient id="plane-gold" x2=".25" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff2ce"/><stop offset=".52" stop-color="#f5ca86"/><stop offset="1" stop-color="#c48b57"/></linearGradient></defs>
@@ -759,22 +754,12 @@ soundtrack.addEventListener('ended', continueWithPlaylist);
 
 const flight = document.querySelector('.welcome-flight');
 const planeButton = document.getElementById('replay-flight');
-const flightCaption = planeButton.querySelector('.replay-caption');
-function setFlightMotion(playing) {
-  flight.classList.toggle('flight-playing', playing);
-  flightCaption.textContent = playing ? '↻ Replay' : 'Tap to fly';
-  planeButton.setAttribute('aria-label', playing ? 'Replay the flight and One More Dance' : 'Play the looping flight, confetti and One More Dance');
-}
-setFlightMotion(!reducedMotionPreference.matches);
-reducedMotionPreference.addEventListener('change', event => setFlightMotion(!event.matches));
 planeButton.addEventListener('click', () => {
   if (!invitation.hidden) return;
-  if (flight.classList.contains('flight-playing')) {
-    flight.classList.remove('flight-playing');
-    // Apply the stopped state before restarting all parts of the flight together.
-    void planeButton.offsetWidth;
-  }
-  setFlightMotion(true);
+  flight.classList.remove('flight-playing');
+  // Flush the stopped state so the plane and its confetti restart together.
+  void planeButton.offsetWidth;
+  flight.classList.add('flight-playing');
   glowActive = false;
   introActive = true;
   selectedTrack = selectTrack(introTrack);
