@@ -241,7 +241,6 @@ html:not(.destination-revealed) #pass .after-reveal,
 }
 .beat-rings i:nth-child(2) { inset: -6%; border-color: #eda6b779; }
 .beat-rings i:nth-child(3) { inset: -12%; border-color: #f7c98c55; }
-@media (prefers-reduced-motion: reduce) { .beat-rings { display: none; } }
 
 .birthday-glow[aria-pressed="false"] {
   max-width: 100%;
@@ -576,7 +575,7 @@ let ringFrame = 0;
 function drawGlowRings() {
   ringFrame = 0;
   if (!glowActive || soundtrack.paused || soundtrack.ended || soundtrack.readyState < 2 ||
-      welcome.hidden || document.hidden || reducedMotionPreference.matches) {
+      welcome.hidden || document.hidden) {
     ringLayer.hidden = true;
     return;
   }
@@ -586,7 +585,8 @@ function drawGlowRings() {
   const next = glowAccents.charCodeAt(Math.min(index + 1, glowAccents.length - 1));
   const strength = (accent + (next - accent) * (frame - index)) / 255;
   ringLayer.hidden = false;
-  ringLayer.style.setProperty('--ring-scale', (1 + .085 * strength).toFixed(4));
+  const pulseSize = reducedMotionPreference.matches ? .035 : .085;
+  ringLayer.style.setProperty('--ring-scale', (1 + pulseSize * strength).toFixed(4));
   ringLayer.style.setProperty('--ring-light', (.45 + .47 * strength).toFixed(3));
   ringFrame = requestAnimationFrame(drawGlowRings);
 }
