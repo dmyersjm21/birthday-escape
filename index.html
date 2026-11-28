@@ -66,14 +66,11 @@ footer {padding-bottom:76px}
 }
 .letter-dialog[open] { display: flex; flex-direction: column; }
 .letter-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-.confetti { position: absolute; top: 0; line-height: 1; animation: letter-fall 2.5s linear both; }
+.letter-dialog[open] .confetti { position: absolute; top: 0; line-height: 1; animation: letter-fall 2.5s linear var(--fall-delay, 0s) both !important; }
 @keyframes letter-fall {
   from { top: -1.2em; transform: translateX(0) rotate(0deg); }
   80% { opacity: 1; }
   to { top: 100%; transform: translateX(var(--drift)) rotate(320deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .confetti { top: 1px; font-size: 9px; opacity: .85; }
 }
 .letter-dialog::backdrop { background: #180e1bd9; }
 .letter-dialog-header {
@@ -497,9 +494,9 @@ letterButton.addEventListener('click', () => {
     particle.style.left = (i + .5) / pieces * 98 + '%';
     particle.style.color = ['#e9bd82', '#ef9fae', '#fff4e5'][i % 3];
     particle.style.setProperty('--drift', (Math.random() * 180 - 90) + 'px');
-    particle.style.animationDelay = Math.random() * .5 + 's';
+    particle.style.setProperty('--fall-delay', Math.random() * .5 + 's');
+    particle.addEventListener('animationend', () => particle.remove(), { once: true });
     confettiLayer.append(particle);
-    if (!reducedMotion) setTimeout(() => particle.remove(), 3200);
   }
 });
 closeLetter.addEventListener('click', () => letter.close());
