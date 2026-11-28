@@ -270,6 +270,24 @@ html.reading-letter, html.reading-letter body { overflow: hidden; }
   }
   .island-east .palm-sway { color: #1d1422; }
 }
+
+.guess #guess-help { margin-top: 12px; }
+.guess #guessresult:not(:empty) { margin-top: 8px; }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  .hero {
+    --gold: #ffd18a;
+    --pink: #ff97ad;
+    background:
+      radial-gradient(ellipse at 81% 31%, #813056 0%, transparent 62%),
+      radial-gradient(ellipse at 12% 81%, #634167 0%, transparent 57%),
+      #29162e;
+  }
+}
+@supports (color: color(display-p3 1 0 0)) {
+  @media (color-gamut: p3) and (max-width: 700px) {
+    .hero { --pink: color(display-p3 1 .57 .68); --gold: color(display-p3 1 .81 .52); }
+  }
+}
 </style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
     <path id="tide-crest" d="M-240 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 v80H-240Z"/>
@@ -334,7 +352,15 @@ html.reading-letter, html.reading-letter body { overflow: hidden; }
 <button class="clue" data-sound="chapter-sounds/02.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Thu · 03 Dec · Early start</span><span class="symbol">⌖</span></span><span><h3>Curiosity looks good on you</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A little history, something larger than life and streets with stories to tell. Comfortable shoes, please.</span></span></button>
 <button class="clue birthday" data-sound="chapter-sounds/03.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Fri · 04 Dec · Your birthday</span><span class="symbol">✺</span></span><span><h3>From sunshine to starlight</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">An early start, a splash of blue and a day under the sun. Later, put on something that makes you feel gorgeous. The evening is all yours. Meet me for dinner at 8 PM. I’m keeping the table a surprise.</span></span></button>
 <button class="clue" data-sound="chapter-sounds/04.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Sat · 05 Dec</span><span class="symbol">♫</span></span><span><h3>Follow the rhythm</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A little retail therapy, a little downtime and then a night where the music does the talking. Be ready to dance.</span></span></button>
-<button class="clue" data-sound="chapter-sounds/05.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Sun · 06 Dec</span><span class="symbol">♡</span></span><span><h3>Home, with new memories</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">One last breakfast, a suitcase full of memories and an early ride to the airport. Let's make every moment count.</span></span></button></div><div class="guess"><div class="eyebrow">Just for fun</div><h3>Where do you think we're going?</h3><input id="guess" maxlength="100" placeholder="Your best guess…" aria-label="Your destination guess"><button class="btn ghost" id="guessbtn">Lock in my guess</button><p id="guessresult" role="status" style="margin-top:12px"></p></div></div></section>
+<button class="clue" data-sound="chapter-sounds/05.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Sun · 06 Dec</span><span class="symbol">♡</span></span><span><h3>Home, with new memories</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">One last breakfast, a suitcase full of memories and an early ride to the airport. Let's make every moment count.</span></span></button></div><form class="guess" id="guess-form" action="https://wa.me/" method="get" target="_blank" rel="noopener noreferrer">
+  <div class="eyebrow">Just for fun</div>
+  <h3><label for="guess">Where do you think we're going?</label></h3>
+  <input id="guess" maxlength="100" placeholder="Your best guess…" aria-describedby="guess-help" required>
+  <input type="hidden" name="text" id="guess-message">
+  <button class="btn" id="guessbtn" type="submit">Send my guess on WhatsApp</button>
+  <p id="guess-help">Choose our chat and tap Send. I’ll keep you guessing. ♡</p>
+  <p id="guessresult" role="status"></p>
+</form></div></section>
 <section class="section" id="pack"><div class="wrap"><div class="head"><div><div class="eyebrow">03 / Pack a little magic</div><h2>What to bring.</h2></div><p>Enough hints to pack properly. Not enough to give the game away.</p></div><div class="packing" id="packing"></div><div class="progress"><i id="bar"></i></div><p class="status" id="packstatus"></p></div></section>
 <section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a little romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p>Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
 <script>
@@ -360,7 +386,29 @@ function tick() {
     ? d + 'd ' + h + 'h ' + m + 'm ' + s + 's ' + label.toLowerCase()
     : label;
 }
-tick();setInterval(tick,1000);function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}const items=['Passport and travel essentials','Swimwear and beach towel','Sunscreen and sunglasses','Comfortable walking shoes','A beautiful birthday dinner outfit','An outfit made for dancing','Light clothing and a spare change','Phone charger and power bank'];let packed=load('tal-packed-v1',[]);if(!Array.isArray(packed))packed=[];const packing=document.getElementById('packing');function update(){document.getElementById('bar').style.width=100*packed.length/items.length+'%';document.getElementById('packstatus').textContent=packed.length+' of '+items.length+' ready'+(packed.length===items.length?' — adventure ready! ♡':'');}items.forEach((item,i)=>{const label=document.createElement('label');label.className='check';const c=document.createElement('input');c.type='checkbox';c.checked=packed.includes(i);const s=document.createElement('span');s.textContent=item;label.append(c,s);packing.append(label);c.addEventListener('change',()=>{packed=c.checked?[...new Set([...packed,i])]:packed.filter(x=>x!==i);save('tal-packed-v1',packed);update()})});update();const g=document.getElementById('guess'),r=document.getElementById('guessresult');g.value=load('tal-guess-v1','');if(g.value)r.textContent='Your guess is saved on this device. No confirmation or denial!';document.getElementById('guessbtn').addEventListener('click',()=>{if(!g.value.trim()){r.textContent='Give it a guess first!';return}save('tal-guess-v1',g.value.trim());r.textContent='Guess locked in! No confirmation or denial… you’ll find out soon. ♡'});
+tick();setInterval(tick,1000);function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}const items=['Passport and travel essentials','Swimwear and beach towel','Sunscreen and sunglasses','Comfortable walking shoes','A beautiful birthday dinner outfit','An outfit made for dancing','Light clothing and a spare change','Phone charger and power bank'];let packed=load('tal-packed-v1',[]);if(!Array.isArray(packed))packed=[];const packing=document.getElementById('packing');function update(){document.getElementById('bar').style.width=100*packed.length/items.length+'%';document.getElementById('packstatus').textContent=packed.length+' of '+items.length+' ready'+(packed.length===items.length?' — adventure ready! ♡':'');}items.forEach((item,i)=>{const label=document.createElement('label');label.className='check';const c=document.createElement('input');c.type='checkbox';c.checked=packed.includes(i);const s=document.createElement('span');s.textContent=item;label.append(c,s);packing.append(label);c.addEventListener('change',()=>{packed=c.checked?[...new Set([...packed,i])]:packed.filter(x=>x!==i);save('tal-packed-v1',packed);update()})});update();
+const guessForm = document.getElementById('guess-form');
+const guessField = document.getElementById('guess');
+const guessStatus = document.getElementById('guessresult');
+const savedGuess = load('tal-guess-v1', '');
+if (typeof savedGuess === 'string') guessField.value = savedGuess;
+guessField.addEventListener('input', () => {
+  guessField.setCustomValidity('');
+  guessStatus.textContent = '';
+});
+guessForm.addEventListener('submit', event => {
+  const guess = guessField.value.trim();
+  if (!guess) {
+    event.preventDefault();
+    guessField.setCustomValidity('Give it a guess first!');
+    guessField.reportValidity();
+    return;
+  }
+  save('tal-guess-v1', guess);
+  document.getElementById('guess-message').value =
+    'My guess for our mystery birthday trip is ' + guess + ' 👀 How close am I?';
+  guessStatus.textContent = 'Your guess is saved here. Finish sending it in WhatsApp.';
+});
 const letterButton = document.getElementById('letterbtn');
 const letter = document.getElementById('letter');
 const letterText = letter.querySelector('.letterbox');
