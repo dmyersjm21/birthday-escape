@@ -296,6 +296,16 @@ html:not(.destination-revealed) #pass .after-reveal,
     .hero { --pink: color(display-p3 1 .57 .68); --gold: color(display-p3 1 .81 .52); }
   }
 }
+.palm-hit-area { aspect-ratio: 380 / 245; z-index: 3; }
+#preview-palm { position: absolute; inset: 0 auto auto 0; width: 43%; height: 86%; min-width: 44px; min-height: 44px; border: 0; background: transparent; pointer-events: auto; touch-action: manipulation; }
+#preview-pin-dialog { width: min(320px, 88vw); padding: 24px; border: 1px solid var(--gold); border-radius: 18px; background: var(--bg); color: var(--cream); }
+#preview-pin-dialog::backdrop { background: #120c16ba; }
+#preview-pin-dialog input { display: block; width: 100%; margin: 10px 0; padding: 10px; font: inherit; border-radius: 8px; }
+.preview-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.preview-actions button { min-height: 44px; padding: 6px 12px; border-radius: 24px; background: var(--bg); border: 1px solid var(--line); color: var(--cream); }
+.preview-actions button[aria-pressed=true] { background: var(--gold); color: var(--bg); }
+#reveal-preview { margin-bottom: 18px; }
+#reveal-preview strong { display: block; margin-bottom: 6px; }
 </style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
     <path id="tide-crest" d="M-240 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 v80H-240Z"/>
@@ -305,7 +315,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 </svg><svg class="island-edge island-west" viewBox="0 0 380 245" aria-hidden="true"><defs><g id="shore-palm" fill="currentColor"><path d="M-28 154Q0 70 0 0L5 1Q5 69 -12 154Z"/><g transform="scale(1 1) rotate(-24)"><path d="M0 0 Q37.63 -46 71 13.299999999999999" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M5.9 -6.9q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M11.8 -12.4q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M17.8 -16.4q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M23.7 -19.0q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M29.6 -20.1q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M35.5 -19.7q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M41.4 -17.8q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M47.3 -14.5q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M53.3 -9.8q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M59.2 -3.5q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M65.1 4.1q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(1 1) rotate(1)"><path d="M0 0 Q43.99 -46 83 18.9" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6.9 -6.9q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M13.8 -12.3q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M20.8 -16.1q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M27.7 -18.3q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M34.6 -19.1q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M41.5 -18.3q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M48.4 -15.9q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M55.3 -12.0q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M62.3 -6.6q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M69.2 0.3q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M76.1 8.9q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(1 1) rotate(25)"><path d="M0 0 Q34.980000000000004 -42 66 15.049999999999999" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M5.5 -6.3q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M11.0 -11.2q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M16.5 -14.8q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M22.0 -17.0q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M27.5 -17.8q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M33.0 -17.2q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M38.5 -15.3q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M44.0 -12.0q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M49.5 -7.3q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M55.0 -1.2q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M60.5 6.2q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(-1 1) rotate(-11)"><path d="M0 0 Q36.57 -39 69 15.049999999999999" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M5.8 -5.9q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M11.5 -10.4q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M17.3 -13.7q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M23.0 -15.7q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M28.8 -16.3q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M34.5 -15.7q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M40.3 -13.8q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M46.0 -10.6q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M51.8 -6.2q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M57.5 -0.4q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M63.3 6.7q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(-1 1) rotate(17)"><path d="M0 0 Q40.81 -44 77 13.299999999999999" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6.4 -6.6q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M12.8 -11.9q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M19.3 -15.7q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M25.7 -18.1q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M32.1 -19.1q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M38.5 -18.7q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M44.9 -16.9q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M51.3 -13.6q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M57.8 -9.0q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M64.2 -3.0q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M70.6 4.5q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(-1 1) rotate(-31)"><path d="M0 0 Q33.92 -38 64 16.799999999999997" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M5.3 -5.7q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M10.7 -10.1q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M16.0 -13.2q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M21.3 -15.0q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M26.7 -15.6q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M32.0 -14.8q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M37.3 -12.8q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M42.7 -9.4q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M48.0 -4.8q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M53.3 1.1q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M58.7 8.3q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g transform="scale(1 1) rotate(-42)"><path d="M0 0 Q28.09 -44 53 10.149999999999999" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M4.4 -6.7q6.0 1 9.0 5.9q-4 -7 -9.4 -6.7Z"/><path d="M8.8 -11.9q8.0 1 12.1 8.4q-4 -7 -12.6 -9.5Z"/><path d="M13.3 -15.9q9.8 1 14.7 11.0q-4 -7 -15.4 -12.3Z"/><path d="M17.7 -18.4q11.2 1 16.7 13.2q-4 -7 -17.5 -14.7Z"/><path d="M22.1 -19.6q12.0 1 18.0 15.0q-4 -7 -18.8 -16.6Z"/><path d="M26.5 -19.5q12.3 1 18.5 16.2q-4 -7 -19.3 -17.9Z"/><path d="M30.9 -17.9q12.0 1 18.0 16.6q-4 -7 -18.8 -18.2Z"/><path d="M35.3 -15.0q11.2 1 16.7 16.2q-4 -7 -17.5 -17.7Z"/><path d="M39.8 -10.8q9.8 1 14.7 14.9q-4 -7 -15.4 -16.2Z"/><path d="M44.2 -5.2q8.0 1 12.1 12.7q-4 -7 -12.6 -13.8Z"/><path d="M48.6 1.8q6.0 1 9.0 9.9q-4 -7 -9.4 -10.7Z"/></g><g class="palm-canopy" fill="currentColor" stroke="none"><path transform="rotate(-39) scale(.82)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="rotate(-12)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="rotate(15) scale(.97)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="rotate(40) scale(.89)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="scale(-1 1) rotate(-26) scale(.94)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="scale(-1 1) rotate(7)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/><path transform="scale(-1 1) rotate(39) scale(.87)" d="M0 1 Q22 -26 49 -23 Q66 -21 79 -2 Q64 -14 54 -13 L60 -8 L47 -14 L50 -8 L38 -13 L40 -8 L29 -11 Q15 -10 0 1Z"/></g></g></defs>
   <path fill="#4a354d" d="M0 164Q50 135 108 169T238 193Q278 183 332 213L380 245H0Z"/><g color="#38263b"><g transform="translate(110 110) scale(.69) rotate(9)"><g class="palm-sway" style="--sway-time:4.7s;--sway-delay:-1.4s"><use href="#shore-palm"/></g></g></g>
   <path fill="#322236" d="M0 174Q65 171 121 199T241 217Q310 217 380 245H0Z"/><g color="#231a2a"><g transform="translate(56 60) scale(1.13) rotate(5)"><g class="palm-sway" style="--sway-time:5.8s;--sway-delay:-3.7s"><use href="#shore-palm"/></g></g></g><path fill="#231a2a" d="M0 194Q65 181 128 210T249 233Q307 229 380 245H0Z"/></svg>
-<svg class="island-edge island-east" viewBox="0 0 380 245" aria-hidden="true"><path fill="#483044" d="M0 150Q44 145 102 175T208 198Q250 177 326 219L380 245H0Z"/>
+<div class="island-edge island-east palm-hit-area"><button id="preview-palm" type="button" aria-label="Right palm tree" aria-haspopup="dialog"></button></div><svg class="island-edge island-east" viewBox="0 0 380 245" aria-hidden="true"><path fill="#483044" d="M0 150Q44 145 102 175T208 198Q250 177 326 219L380 245H0Z"/>
   <g color="#392538"><g transform="translate(116 123) rotate(-9) scale(.64)"><g class="palm-sway" style="--sway-time:5.1s;--sway-delay:-2.8s"><use href="#shore-palm"/></g></g></g><g color="#291c2b"><g transform="translate(54 62) rotate(-7) scale(1.06)"><g class="palm-sway" style="--sway-time:6.3s;--sway-delay:-0.4s"><use href="#shore-palm"/></g></g></g><path fill="#291c2b" d="M0 191Q77 180 143 212T278 232Q345 232 380 245H0Z"/></svg><div class="welcome-stars" aria-hidden="true"><i style="--x:6%;--y:25%;--s:13px;--period:3s;--delay:-0.00s"></i><i style="--x:13%;--y:49%;--s:7px;--period:3.6s;--delay:-0.76s"></i><i style="--x:21%;--y:33%;--s:14px;--period:4.2s;--delay:-1.52s"></i><i style="--x:4%;--y:63%;--s:6px;--period:4.8s;--delay:-2.28s"></i><i style="--x:30%;--y:14%;--s:8px;--period:3s;--delay:-3.04s"></i><i style="--x:12%;--y:11%;--s:5px;--period:3.6s;--delay:-3.80s"></i><i style="--x:25%;--y:72%;--s:7px;--period:4.2s;--delay:-4.56s"></i><i style="--x:93%;--y:23%;--s:13px;--period:4.8s;--delay:-5.32s"></i><i style="--x:80%;--y:28%;--s:8px;--period:3s;--delay:-6.08s"></i><i style="--x:87%;--y:46%;--s:16px;--period:3.6s;--delay:-6.84s"></i><i style="--x:96%;--y:61%;--s:6px;--period:4.2s;--delay:-7.60s"></i><i style="--x:73%;--y:67%;--s:9px;--period:4.8s;--delay:-8.36s"></i><i style="--x:69%;--y:14%;--s:5px;--period:3s;--delay:-9.12s"></i><i style="--x:16%;--y:62%;--s:5px;--period:3.6s;--delay:-9.88s"></i><i style="--x:92%;--y:8%;--s:6px;--period:4.2s;--delay:-10.64s"></i><i style="--x:77%;--y:81%;--s:6px;--period:4.8s;--delay:-11.40s"></i></div><div class="wrap"><div class="welcome-date">
   <div class="welcome-flight">
   <svg aria-hidden="true" class="flight-trace" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M80 68 Q480 -6 870 54" fill="none" stroke="#f3c88c" stroke-opacity=".48" stroke-width="1.2" stroke-dasharray="2 7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>
@@ -336,6 +346,12 @@ html:not(.destination-revealed) #pass .after-reveal,
   <div id="welcome-countdown" role="timer" aria-label="Time to the next trip milestone"></div>
   <p class="birthday-greeting"></p>
 </div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
+<dialog id="preview-pin-dialog" aria-labelledby="pin-label"><form id="preview-pin-form">
+  <label id="pin-label" for="preview-pin">Enter your preview PIN</label>
+  <input id="preview-pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" required autofocus>
+  <p role="status" id="pin-error"></p>
+  <div class="preview-actions"><button type="submit">Open preview</button><button type="button" id="pin-cancel">Cancel</button></div>
+</form></dialog>
 <main id="invitation-content" hidden aria-label="Birthday invitation">
 <div class="wrap invitation-tools" id="invitation">
   <button type="button" id="go-home" class="home-link"><span aria-hidden="true">← </span>Home</button>
@@ -355,7 +371,11 @@ html:not(.destination-revealed) #pass .after-reveal,
     <p id="track-feedback" role="status"></p>
   </details>
 </div>
-<section class="section" id="pass"><div class="wrap"><div class="head"><div><div class="eyebrow">01 / Your invitation</div><h2>Ticket to somewhere.</h2></div><p class="before-reveal">Destination classified. Birthday girl confirmed.</p><p class="after-reveal">The secret’s out, birthday girl. Let’s go.</p></div><div class="ticket"><div class="ticketmain"><div class="eyebrow">Birthday escape · Boarding pass</div><div class="route"><div><strong>KIN</strong><span>Our starting point</span></div><div class="plane" aria-hidden="true"><span class="plane-icon">✈</span></div><div class="destination" aria-live="polite" aria-atomic="true"><div class="before-reveal"><strong class="destination-mark"><span class="destination-mystery" aria-hidden="true">???</span><span class="destination-hint">Where the rain wears sunshine</span></strong><span>Somewhere special</span></div><div class="after-reveal"><strong>PTY</strong><span>Panama City</span></div></div></div><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">Passenger</div><b>Talitha</b></div><div><div class="eyebrow">Departure</div><b>02 Dec · 3:03 PM</b></div></div></div><div class="ticketstub"><div><div class="eyebrow">Travel companion</div><b>Yours truly ♡</b><div style="font-size:12px;margin-top:8px">Two seats. One adventure.</div></div><div class="barcode" aria-hidden="true"></div></div></div><p class="birthday-greeting"></p><img class="after-reveal arrival-postcard" src="arrival-postcard.jpg" loading="lazy" decoding="async" width="1536" height="1024" alt="Welcome to Panama. An illustrated sunset over the Panama City skyline and bay."><div id="pass-countdown"><div class="eyebrow" id="countlabel" style="margin-top:30px">Until we take off</div><div class="timer" role="timer" aria-label="Countdown to next travel milestone"><div class="unit"><b id="days">00</b><small>Days</small></div><div class="unit"><b id="hours">00</b><small>Hours</small></div><div class="unit"><b id="mins">00</b><small>Minutes</small></div><div class="unit"><b id="secs">00</b><small>Seconds</small></div></div><p class="status" id="status">All times in Jamaica time (UTC−5).</p></div><div class="flights"><div class="flight"><small>Wednesday · 2 December</small><b>3:03 PM → 5:03 PM</b><small>Outbound · Takeoff → landing</small></div><div class="flight"><small>Sunday · 6 December</small><b>11:57 AM → 1:50 PM</b><small>Return · Takeoff → landing</small></div></div></div></section>
+<section class="section" id="pass"><div class="wrap"><div id="reveal-preview" hidden>
+  <strong>Boarding pass preview</strong>
+  <div class="preview-actions" role="group" aria-label="Preview controls">
+    <button type="button" data-scene="before">Before reveal</button><button type="button" data-scene="after">After reveal</button><button type="button" data-scene="birthday">Birthday</button><button type="button" id="exit-preview">End preview</button>
+  </div></div><div class="head"><div><div class="eyebrow">01 / Your invitation</div><h2>Ticket to somewhere.</h2></div><p class="before-reveal">Destination classified. Birthday girl confirmed.</p><p class="after-reveal">The secret’s out, birthday girl. Let’s go.</p></div><div class="ticket"><div class="ticketmain"><div class="eyebrow">Birthday escape · Boarding pass</div><div class="route"><div><strong>KIN</strong><span>Our starting point</span></div><div class="plane" aria-hidden="true"><span class="plane-icon">✈</span></div><div class="destination" aria-live="polite" aria-atomic="true"><div class="before-reveal"><strong class="destination-mark"><span class="destination-mystery" aria-hidden="true">???</span><span class="destination-hint">Where the rain wears sunshine</span></strong><span>Somewhere special</span></div><div class="after-reveal"><strong>PTY</strong><span>Panama City</span></div></div></div><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">Passenger</div><b>Talitha</b></div><div><div class="eyebrow">Departure</div><b>02 Dec · 3:03 PM</b></div></div></div><div class="ticketstub"><div><div class="eyebrow">Travel companion</div><b>Yours truly ♡</b><div style="font-size:12px;margin-top:8px">Two seats. One adventure.</div></div><div class="barcode" aria-hidden="true"></div></div></div><p class="birthday-greeting"></p><img class="after-reveal arrival-postcard" src="arrival-postcard.jpg" loading="lazy" decoding="async" width="1536" height="1024" alt="Welcome to Panama. An illustrated sunset over the Panama City skyline and bay."><div id="pass-countdown"><div class="eyebrow" id="countlabel" style="margin-top:30px">Until we take off</div><div class="timer" role="timer" aria-label="Countdown to next travel milestone"><div class="unit"><b id="days">00</b><small>Days</small></div><div class="unit"><b id="hours">00</b><small>Hours</small></div><div class="unit"><b id="mins">00</b><small>Minutes</small></div><div class="unit"><b id="secs">00</b><small>Seconds</small></div></div><p class="status" id="status">All times in Jamaica time (UTC−5).</p></div><div class="flights"><div class="flight"><small>Wednesday · 2 December</small><b>3:03 PM → 5:03 PM</b><small>Outbound · Takeoff → landing</small></div><div class="flight"><small>Sunday · 6 December</small><b>11:57 AM → 1:50 PM</b><small>Return · Takeoff → landing</small></div></div></div></section>
 <section class="section" id="clues"><div class="wrap"><div class="head"><div><div class="eyebrow">02 / The mystery itinerary</div><h2>Five little chapters.</h2></div><p>Tap a card to reveal a clue and hear a little of the day.</p></div><div class="cards">
 <button class="clue" data-sound="chapter-sounds/01.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Wed · 02 Dec</span><span class="symbol">☾</span></span><span><h3>Somewhere new</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A new skyline, a good meal and a little time to wander hand in hand. No rush tonight.</span></span></button>
 <button class="clue" data-sound="chapter-sounds/02.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Thu · 03 Dec · Early start</span><span class="symbol">⌖</span></span><span><h3>Curiosity looks good on you</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A little history, something larger than life and streets with stories to tell. Comfortable shoes, please.</span></span></button>
@@ -374,6 +394,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 <section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a little romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p>Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
 <script>
 const milestones=[['Until we take off','2026-12-02T15:03:00-05:00'],['Until we touch down','2026-12-02T17:03:00-05:00'],['Until your birthday','2026-12-04T00:00:00-05:00'],['Until our journey home','2026-12-06T11:57:00-05:00'],['Until we land back home','2026-12-06T13:50:00-05:00']];
+let previewTime = null;
 const destinationRevealTime = Date.parse('2026-12-02T12:00:00-05:00');
 const birthdayStart = Date.parse('2026-12-04T00:00:00-05:00');
 const birthdayEnd = Date.parse('2026-12-05T00:00:00-05:00');
@@ -381,7 +402,7 @@ for (const greeting of document.querySelectorAll('.birthday-greeting')) {
   greeting.textContent = 'Happy birthday, beautiful. Save me a dance tonight. ♡';
 }
 function tick() {
-  const now = Date.now();
+  const now = previewTime ?? Date.now();
   document.documentElement.classList.toggle('destination-revealed', now >= destinationRevealTime);
   const isBirthday = now >= birthdayStart && now < birthdayEnd;
   document.documentElement.classList.toggle('is-tal-birthday', isBirthday);
@@ -565,6 +586,7 @@ for (const button of glowButtons) {
 }
 
 document.getElementById('go-home').addEventListener('click', () => {
+  endPreview();
   finishChapter(true);
   invitation.hidden = true;
   footer.hidden = true;
@@ -648,6 +670,63 @@ enterButton.addEventListener('click', () => {
   target.tabIndex = -1;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ behavior: 'instant', block: 'start' });
+});
+const pinDialog = document.getElementById('preview-pin-dialog');
+const pinInput = document.getElementById('preview-pin');
+const pinError = document.getElementById('pin-error');
+const previewPanel = document.getElementById('reveal-preview');
+const previewDates = { before: destinationRevealTime - 1000, after: destinationRevealTime, birthday: birthdayStart };
+function showPreview(scene) {
+  previewTime = previewDates[scene];
+  previewPanel.hidden = false;
+  for (const button of previewPanel.querySelectorAll('[data-scene]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
+  }
+  tick();
+}
+function endPreview() {
+  previewTime = null;
+  previewPanel.hidden = true;
+  tick();
+}
+let palmTaps = 0;
+let tapReset;
+document.getElementById('preview-palm').addEventListener('click', () => {
+  clearTimeout(tapReset);
+  if (++palmTaps < 3) {
+    tapReset = setTimeout(() => { palmTaps = 0; }, 2000);
+    return;
+  }
+  palmTaps = 0;
+  pinInput.value = '';
+  pinError.textContent = '';
+  pinDialog.showModal();
+  pinInput.focus();
+});
+document.getElementById('pin-cancel').addEventListener('click', () => pinDialog.close());
+document.getElementById('preview-pin-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (pinInput.value !== '21219') {
+    pinError.textContent = 'Try that PIN again.';
+    pinInput.focus();
+    pinInput.select();
+    return;
+  }
+  pinDialog.close();
+  showPreview('after');
+  enterButton.click();
+  const pass = document.getElementById('pass');
+  previewPanel.querySelector('[data-scene="after"]').focus({ preventScroll: true });
+  pass.scrollIntoView({ behavior: 'instant', block: 'start' });
+});
+for (const button of previewPanel.querySelectorAll('[data-scene]')) {
+  button.addEventListener('click', () => showPreview(button.dataset.scene));
+}
+document.getElementById('exit-preview').addEventListener('click', () => {
+  endPreview();
+  const pass = document.getElementById('pass');
+  pass.tabIndex = -1;
+  pass.focus({ preventScroll: true });
 });
 soundtrack.addEventListener('ended', continueWithPlaylist);
 
