@@ -141,26 +141,29 @@ html:not(.destination-revealed) #pass .after-reveal,
   .welcome-fleck:nth-child(3n) { transform: translateY(20px) rotate(35deg); }
   .welcome-fleck:nth-child(3n + 1) { transform: translateY(32px) rotate(-60deg); }
 }
+/* Only the flight can opt into motion when the visitor taps the plane. */
+.flight-playing .welcome-plane { animation: sky-crossing 8s linear infinite both !important; }
+.flight-playing .welcome-fleck { animation: sky-confetti 8s ease-in var(--delay) infinite both !important; }
+.flight-playing .replay-caption { animation: reveal-replay 8s linear infinite both !important; }
+@keyframes sky-crossing {
+  0% { left:8%; top:68%; opacity:0; transform:translate(-50%,-50%) rotate(-11deg); }
+  4% { opacity:1; }
+  18.75% { left:29%; top:39%; transform:translate(-50%,-50%) rotate(-6deg); }
+  37.5% { left:50%; top:27%; transform:translate(-50%,-50%) rotate(0deg); }
+  56.25% { left:70%; top:36%; transform:translate(-50%,-50%) rotate(5deg); }
+  75%, 100% { left:87%; top:54%; transform:translate(-50%,-50%) rotate(7deg); }
+  92% { opacity:1; }
+  100% { opacity:0; }
+}
+@keyframes sky-confetti {
+  0% { opacity:0; transform:translateY(0) rotate(-15deg); }
+  6%, 33% { opacity:.95; }
+  21% { transform:translate3d(0,clamp(80px,12vw,180px),0) rotate(130deg); }
+  46%, 100% { opacity:0; transform:translate3d(var(--drift),clamp(330px,44vw,570px),0) rotate(330deg); }
+}
+@keyframes reveal-replay { 0%,69%,100% { opacity:0; } 75%,92% { opacity:1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .welcome-plane { animation: sky-crossing 12s linear infinite both; }
-  .welcome-fleck { animation: sky-confetti 12s ease-in var(--delay) infinite both; }
   .welcome-stars i { animation: night-twinkle var(--period) ease-in-out var(--delay) infinite alternate; }
-  @keyframes sky-crossing {
-    0% { left:8%; top:68%; opacity:0; transform:translate(-50%,-50%) rotate(-11deg); }
-    3% { opacity:1; }
-    12.5% { left:29%; top:39%; transform:translate(-50%,-50%) rotate(-6deg); }
-    25% { left:50%; top:27%; transform:translate(-50%,-50%) rotate(0deg); }
-    37.5% { left:70%; top:36%; transform:translate(-50%,-50%) rotate(5deg); }
-    50%, 100% { left:87%; top:54%; transform:translate(-50%,-50%) rotate(7deg); }
-    96% { opacity:1; }
-    100% { opacity:0; }
-  }
-  @keyframes sky-confetti {
-    0% { opacity:0; transform:translateY(0) rotate(-15deg); }
-    4%, 23% { opacity:.95; }
-    14% { transform:translate3d(0,clamp(80px,12vw,180px),0) rotate(130deg); }
-    31%, 100% { opacity:0; transform:translate3d(var(--drift),clamp(330px,44vw,570px),0) rotate(330deg); }
-  }
   .palm-sway {
     transform-origin: -20px 154px;
     animation: palm-breeze var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
@@ -187,10 +190,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   position:absolute; top:97%; left:50%; transform:translateX(-50%);
   font:600 11px/1.3 system-ui,sans-serif; letter-spacing:.04em;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .replay-caption { animation: reveal-replay 12s linear infinite both; }
-  @keyframes reveal-replay { 0%,45%,100% { opacity:0; } 50%,94% { opacity:1; } }
-}
+.replay-caption { white-space: nowrap; }
 
 .welcome-dedication {
   margin: clamp(20px, 4vw, 32px) auto 0;
@@ -551,14 +551,14 @@ let glowActive = false;
 let backgroundTime = 0;
 
 const ringLayer = document.querySelector('.beat-rings');
-const stillRings = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 // Bass accents sampled every 40 ms from this specific 57-second Birthday Glow edit.
 const glowAccents = atob('AAAAAAKba1dELR8YDwkCAAAAAAAAAJWNal1NQTMsJSIbGB4bGRQgHBsWKiceFxcgGjMqJiAdGyYkHQdAODAtJSEhHBUTExESGRQRPzQmIR4ZS0M2LSsjGBolGhobFBAZIh0cHBcSMykjHBoWFCQeFiMyKSIgGBUpIx0XFRoXIRkTLCYkHRcSEhEPDBMYFBIcFRIoIRpALCkmJB4ZLSkkHCMZGDYwKBQTHR0bGRYUEB8YHBgUFBQUExAdHBcRKSMbFxIXJB8ZFxkXFQgxKiclIB4iIRkWFREhHhcTKSgjGScgRz4zLDEpHh4cGBcjGxIPAgwaExMOCwkrISAfFxYOIDkvIB4YMCojFhwXExAMCAYEAA8OBQIAAAAAAFdDKxIHeVhFNBNAJRUSEgwLCAAAAAAAAAAAAP//7beLdVU9LysoHgIAupN5YFBaRzEwMCYhJly3sn9VNikgGREfEwEAEAAAAGCpemZfSjwyJiYdGhkeGhIjLCklIBkWMi8rFg///+7cjnpmWEc5LxIAzq2EaklHMyskGBUUEA8iGhUTERkVGhUWFA8ODwwREA0IBgcFBAMBAAAABAQABQgHBQEAAAAAABkQBiT//+ewjGpSRDUpIRYAbWlQQTcyJh4ZFzIoHBL////GlHVWPyhJPC4kIRYRFRBJQTIqKSIaFxgQDSowJiMcFxYXFBAbGBYUGQD//s6LiVZKPywmIh4AYv/6yIt9U0g3MCgfDgD////auIVmSx50aUo+HRMHAAD///++gVU6IhIYBQAAAAAAAAgAAAAAHQcAAAD///KyfVpINjAlJB8YEQoQEAwKCQUWEA0LCAWyn4h3ShsDAAC0pn9jU0o4LywjGyQdFhUTERAcFxcuJRkjIBkXHhkUGCQcGgyc5Ld9cFczOy8mIhkREAwVFBMOFxAPDAsVDwxtc24ykVNIQTAlRzImIOPDmWw+HTAYCwUBHAkAKTweCAgEAAAkHA4AAB8NBABo///krYVlTjswJyIaFQwKExEXIxwQDgsLCQcl/bqyiVwoGA4E67aSfnBbT0EyTzstJSMgHCseIR0bGSMlHxMkIxghIB0WHhgA////vK15bFhBOyshID21jp9Bon1fT0M8MCUgy7iIl087RzAnJiEaFQoAAAAAAAAAADEeDwMAAAAAAB8hFwMAJBcKABICAAAA//DgqYNhSTkrLiMWAgA5NCggGzIhGxsyJhsTSaCefVYwJB0UFgwLAAAAAgAAYY1vWk4+NismIxYcHxoiMzAoHBsWET8wJiUYFf/hkKhuVEc3NDAiEQCXi2VUSDctKSEaGBUAov//wap8V1E/Lv//67FxW0k7Lv/70oZ2XUg6LycjHhYOFhwUEwwMEgkHDQwLAP/u1Jx1WEU1LiUeFABIYEc7MSohGC0oJh8YC//dxpptUDwwIBwUEwwJAxAMBIBpUUI7LiYlHxpKOi4lOTMuJB4bFxkUECokCv/4z3uSXU1ANikgIwAO///t2Y91Z0w+Ny8dDuzbnn5kPzMnAmZfQTAiEwwAAK2LYUo4KiIUAG1fPTQUCwEAEDpNMiokHhYTDqqjhks1LykiHBUcGxUMBAwQDgwMCQYFBgUcFEqhkX5bNwgAABnOnHxoVkQ9MykgJx4aFhURFhQOODQnHCchHRoYExQWEhMfFA3/9sWOhVRIPTErIhgUEw4OIBkUMSccFxYRDA/Xr3iESDk3KSX/462TUT4oCgH///+9hmhXPhkwLBcFBQAAAyUUCQAAAAAAAAD////RpYZsVEQ0LyMaFRAQDRVBLyQaFBATDw3grLGKYDAWCACsmnxgTUk8MicxKx0bGhYdJhwVIB4WIiAWJSIdFhgXECAeGgjHyZF1WTFpT0E4Kh4bFxQTGhIPIBkUEQ8MCyAXDxYSDw0QDgwTEQkAAAA=');
 let ringFrame = 0;
 function drawGlowRings() {
   ringFrame = 0;
   if (!glowActive || soundtrack.paused || soundtrack.ended || soundtrack.readyState < 2 ||
-      welcome.hidden || document.hidden || stillRings.matches) {
+      welcome.hidden || document.hidden || reducedMotionPreference.matches) {
     ringLayer.hidden = true;
     return;
   }
@@ -580,7 +580,7 @@ for (const event of ['playing', 'pause', 'ended', 'emptied', 'seeked']) {
   soundtrack.addEventListener(event, syncGlowRings);
 }
 document.addEventListener('visibilitychange', syncGlowRings);
-stillRings.addEventListener('change', syncGlowRings);
+reducedMotionPreference.addEventListener('change', syncGlowRings);
 
 
 function syncGlowButtons() {
@@ -758,14 +758,23 @@ document.getElementById('exit-preview').addEventListener('click', () => {
 soundtrack.addEventListener('ended', continueWithPlaylist);
 
 const flight = document.querySelector('.welcome-flight');
-document.getElementById('replay-flight').addEventListener('click', () => {
+const planeButton = document.getElementById('replay-flight');
+const flightCaption = planeButton.querySelector('.replay-caption');
+function setFlightMotion(playing) {
+  flight.classList.toggle('flight-playing', playing);
+  flightCaption.textContent = playing ? '↻ Replay' : 'Tap to fly';
+  planeButton.setAttribute('aria-label', playing ? 'Replay the flight and One More Dance' : 'Play the looping flight, confetti and One More Dance');
+}
+setFlightMotion(!reducedMotionPreference.matches);
+reducedMotionPreference.addEventListener('change', event => setFlightMotion(!event.matches));
+planeButton.addEventListener('click', () => {
   if (!invitation.hidden) return;
-  if (typeof flight.getAnimations === 'function') {
-    for (const animation of flight.getAnimations({ subtree: true })) {
-      animation.currentTime = 0;
-      animation.play();
-    }
+  if (flight.classList.contains('flight-playing')) {
+    flight.classList.remove('flight-playing');
+    // Apply the stopped state before restarting all parts of the flight together.
+    void planeButton.offsetWidth;
   }
+  setFlightMotion(true);
   glowActive = false;
   introActive = true;
   selectedTrack = selectTrack(introTrack);
