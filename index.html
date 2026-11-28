@@ -240,7 +240,19 @@ html.reading-letter, html.reading-letter body { overflow: hidden; }
 @media (hover: hover) {
   .birthday-glow[aria-pressed="false"]:hover { background: #60344a; }
 }
-</style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+
+.welcome-sound .music-toggle {
+  position: static; width: fit-content; min-height: 44px;
+  margin: 8px auto 0; padding: 5px 14px; box-shadow: none;
+  background: transparent; border-color: transparent; color: var(--cream);
+}
+@media (max-width: 600px) and (max-height: 800px) {
+  .hero .wrap { padding-block: 72px max(36px, env(safe-area-inset-bottom)); }
+  .welcome-dedication { margin-top: 15px; }
+  .hero h1 { margin-bottom: 16px; }
+  .hero p { margin-bottom: 18px; }
+}
+</style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
     <path id="tide-crest" d="M-240 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 v80H-240Z"/>
   </defs>
@@ -278,7 +290,7 @@ html.reading-letter, html.reading-letter body { overflow: hidden; }
   </div>
   <span class="pill">✦ &nbsp; 02 — 06 December 2026</span>
   <div id="welcome-countdown" role="timer" aria-label="Time to the next trip milestone"></div>
-</div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button></div></header>
+</div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
 <main id="invitation-content" hidden aria-label="Birthday invitation">
 <div class="wrap invitation-tools" id="invitation">
   <button type="button" id="go-home" class="home-link"><span aria-hidden="true">← </span>Home</button>
@@ -465,6 +477,7 @@ document.getElementById('go-home').addEventListener('click', () => {
   finishChapter(true);
   invitation.hidden = true;
   footer.hidden = true;
+  welcome.querySelector('.welcome-sound').append(musicToggle);
   welcome.hidden = false;
   syncGlowRings();
   soundtrack.loop = true;
@@ -530,6 +543,7 @@ function continueWithPlaylist() {
 
 enterButton.addEventListener('click', () => {
   if (!invitation.hidden) return;
+  document.body.append(musicToggle);
   welcome.hidden = true;
   syncGlowRings();
   invitation.hidden = false;
