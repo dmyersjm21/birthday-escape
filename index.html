@@ -37,14 +37,13 @@ footer {padding-bottom:76px}
     77% { transform: translateY(-2px) rotate(2deg); }
     82% { transform: rotate(-1deg); }
   }
-  .plane-icon { animation: ticket-flight 6s ease-in-out infinite; }
-  @keyframes ticket-flight {
-    0%, 8% { left: 12%; top: 56%; opacity: 0; }
-    16% { opacity: 1; }
-    48% { top: 26%; }
-    78% { opacity: 1; }
-    90%, 100% { left: 88%; top: 56%; opacity: 0; }
-  }
+}
+#pass .plane-icon { animation: ticket-flight 6s ease-in-out infinite !important; }
+@keyframes ticket-flight {
+  0% { left: 12%; top: 56%; opacity: 0; }
+  8%, 86% { opacity: 1; }
+  48% { top: 26%; }
+  100% { left: 88%; top: 56%; opacity: 0; }
 }
 
 .letter-dialog {
@@ -110,13 +109,10 @@ html:not(.destination-revealed) #pass .after-reveal,
 .route .destination-mark > span { grid-area: 1 / 1; }
 .route .destination-mystery { font: inherit; color: inherit; }
 .route .destination-hint { font: italic clamp(15px, 2.1vw, 22px)/1.15 Georgia, serif; color: #69414c; }
-@media (prefers-reduced-motion: no-preference) {
-  .destination-mystery { animation: hide-mystery 10s linear infinite; }
-  .destination-hint { animation: show-clue 10s linear infinite; }
-  @keyframes hide-mystery { 0%, 27%, 96%, 100% { opacity: 1; } 34%, 89% { opacity: 0; } }
-  @keyframes show-clue { 0%, 34%, 96%, 100% { opacity: 0; } 42%, 82% { opacity: 1; } }
-}
-@media (prefers-reduced-motion: reduce) { .destination-mystery { opacity: 0; } }
+#pass .destination-mystery { animation: hide-mystery 10s linear infinite !important; }
+#pass .destination-hint { animation: show-clue 10s linear infinite !important; }
+@keyframes hide-mystery { 0%, 27%, 96%, 100% { opacity: 1; } 34%, 89% { opacity: 0; } }
+@keyframes show-clue { 0%, 34%, 96%, 100% { opacity: 0; } 42%, 82% { opacity: 1; } }
 
 
 /* The sky spans the screen; the invitation stays in its reading column. */
