@@ -152,14 +152,6 @@ html:not(.destination-revealed) #pass .after-reveal,
 @keyframes reveal-replay { 0%,69%,100% { opacity:0; } 75%,92% { opacity:1; } }
 @media (prefers-reduced-motion: no-preference) {
   .welcome-stars i { animation: night-twinkle var(--period) ease-in-out var(--delay) infinite alternate; }
-  .palm-sway {
-    transform-origin: -20px 154px;
-    animation: palm-breeze var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
-  }
-  @keyframes palm-breeze {
-    from { transform:skewX(-1.5deg) rotate(-1deg); }
-    to { transform:skewX(2deg) rotate(1.8deg); }
-  }
   @keyframes night-twinkle { 0%,20% {opacity:.3;transform:scale(.78)} 85%,100% {opacity:.98;transform:scale(1.12)} }
 }
 @media(max-width:600px){
@@ -196,13 +188,22 @@ html:not(.destination-revealed) #pass .after-reveal,
   height: clamp(44px, 7svh, 78px);
   pointer-events: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .tide-far { animation: shoreline-swell 12s linear infinite; }
-  .tide-near { animation: shoreline-swell 8s linear -3s infinite reverse; }
-  @keyframes shoreline-swell {
-    from { transform: translateX(0); }
-    to { transform: translateX(240px); }
-  }
+.hero .palm-sway {
+  transform-origin: -20px 154px;
+  animation: palm-breeze var(--sway-time) ease-in-out var(--sway-delay) infinite alternate !important;
+}
+@keyframes palm-breeze {
+  from { transform: skewX(var(--lean-from, -1.5deg)) rotate(-1deg); }
+  to { transform: skewX(var(--lean-to, 2deg)) rotate(1.8deg); }
+}
+.welcome-tide .tide-far { animation: shoreline-swell var(--far-period, 12s) linear infinite !important; }
+.welcome-tide .tide-near { animation: shoreline-swell var(--near-period, 8s) linear -3s infinite reverse !important; }
+@keyframes shoreline-swell {
+  from { transform: translateX(0); }
+  to { transform: translateX(240px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero { --far-period: 20s; --near-period: 14s; --lean-from: -.6deg; --lean-to: .8deg; }
 }
 .birthday-greeting { display: none; }
 .is-tal-birthday .birthday-greeting { display: block; color: var(--gold); font: italic clamp(18px, 3vw, 24px)/1.35 Georgia, serif; text-align: center; text-wrap: balance; }
