@@ -296,8 +296,11 @@ html:not(.destination-revealed) #pass .after-reveal,
     .hero { --pink: color(display-p3 1 .57 .68); --gold: color(display-p3 1 .81 .52); }
   }
 }
-.palm-hit-area { aspect-ratio: 380 / 245; z-index: 3; }
-#preview-palm { position: absolute; inset: 0 auto auto 0; width: 43%; height: 86%; min-width: 44px; min-height: 44px; border: 0; background: transparent; pointer-events: auto; touch-action: manipulation; }
+/* Keep music and navigation above the palm; let empty space pass taps through. */
+.hero .wrap { pointer-events: none; }
+.hero .wrap :is(button, a) { pointer-events: auto; }
+.palm-hit-area { aspect-ratio: 380 / 245; z-index: 1; }
+#preview-palm { position: absolute; inset: 10% auto auto 0; width: 34%; height: 58%; min-width: 44px; min-height: 44px; border: 0; background: transparent; pointer-events: auto; touch-action: manipulation; }
 #preview-pin-dialog { width: min(320px, 88vw); padding: 24px; border: 1px solid var(--gold); border-radius: 18px; background: var(--bg); color: var(--cream); }
 #preview-pin-dialog::backdrop { background: #120c16ba; }
 #preview-pin-dialog input { display: block; width: 100%; margin: 10px 0; padding: 10px; font: inherit; border-radius: 8px; }
@@ -305,6 +308,8 @@ html:not(.destination-revealed) #pass .after-reveal,
 .preview-actions button { min-height: 44px; padding: 6px 12px; border-radius: 24px; background: var(--bg); border: 1px solid var(--line); color: var(--cream); }
 .preview-actions button[aria-pressed=true] { background: var(--gold); color: var(--bg); }
 #reveal-preview { margin-bottom: 18px; }
+#home-preview-slot .preview-actions { justify-content: center; }
+#home-preview-slot #reveal-preview { margin: 12px auto; max-width: 460px; }
 #reveal-preview strong { display: block; margin-bottom: 6px; }
 </style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
@@ -345,7 +350,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <span class="pill">✦ &nbsp; 02 — 06 December 2026</span>
   <div id="welcome-countdown" role="timer" aria-label="Time to the next trip milestone"></div>
   <p class="birthday-greeting"></p>
-</div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
+</div><div id="home-preview-slot"></div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
 <dialog id="preview-pin-dialog" aria-labelledby="pin-label"><form id="preview-pin-form">
   <label id="pin-label" for="preview-pin">Enter your preview PIN</label>
   <input id="preview-pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" required autofocus>
@@ -372,7 +377,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   </details>
 </div>
 <section class="section" id="pass"><div class="wrap"><div id="reveal-preview" hidden>
-  <strong>Boarding pass preview</strong>
+  <strong>Card preview</strong>
   <div class="preview-actions" role="group" aria-label="Preview controls">
     <button type="button" data-scene="before">Before reveal</button><button type="button" data-scene="after">After reveal</button><button type="button" data-scene="birthday">Birthday</button><button type="button" id="exit-preview">End preview</button>
   </div></div><div class="head"><div><div class="eyebrow">01 / Your invitation</div><h2>Ticket to somewhere.</h2></div><p class="before-reveal">Destination classified. Birthday girl confirmed.</p><p class="after-reveal">The secret’s out, birthday girl. Let’s go.</p></div><div class="ticket"><div class="ticketmain"><div class="eyebrow">Birthday escape · Boarding pass</div><div class="route"><div><strong>KIN</strong><span>Our starting point</span></div><div class="plane" aria-hidden="true"><span class="plane-icon">✈</span></div><div class="destination" aria-live="polite" aria-atomic="true"><div class="before-reveal"><strong class="destination-mark"><span class="destination-mystery" aria-hidden="true">???</span><span class="destination-hint">Where the rain wears sunshine</span></strong><span>Somewhere special</span></div><div class="after-reveal"><strong>PTY</strong><span>Panama City</span></div></div></div><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">Passenger</div><b>Talitha</b></div><div><div class="eyebrow">Departure</div><b>02 Dec · 3:03 PM</b></div></div></div><div class="ticketstub"><div><div class="eyebrow">Travel companion</div><b>Yours truly ♡</b><div style="font-size:12px;margin-top:8px">Two seats. One adventure.</div></div><div class="barcode" aria-hidden="true"></div></div></div><p class="birthday-greeting"></p><img class="after-reveal arrival-postcard" src="arrival-postcard.jpg" loading="lazy" decoding="async" width="1536" height="1024" alt="Welcome to Panama. An illustrated sunset over the Panama City skyline and bay."><div id="pass-countdown"><div class="eyebrow" id="countlabel" style="margin-top:30px">Until we take off</div><div class="timer" role="timer" aria-label="Countdown to next travel milestone"><div class="unit"><b id="days">00</b><small>Days</small></div><div class="unit"><b id="hours">00</b><small>Hours</small></div><div class="unit"><b id="mins">00</b><small>Minutes</small></div><div class="unit"><b id="secs">00</b><small>Seconds</small></div></div><p class="status" id="status">All times in Jamaica time (UTC−5).</p></div><div class="flights"><div class="flight"><small>Wednesday · 2 December</small><b>3:03 PM → 5:03 PM</b><small>Outbound · Takeoff → landing</small></div><div class="flight"><small>Sunday · 6 December</small><b>11:57 AM → 1:50 PM</b><small>Return · Takeoff → landing</small></div></div></div></section>
@@ -394,7 +399,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 <section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a little romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p>Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
 <script>
 const milestones=[['Until we take off','2026-12-02T15:03:00-05:00'],['Until we touch down','2026-12-02T17:03:00-05:00'],['Until your birthday','2026-12-04T00:00:00-05:00'],['Until our journey home','2026-12-06T11:57:00-05:00'],['Until we land back home','2026-12-06T13:50:00-05:00']];
-let previewTime = null;
+let previewOffset = null;
 const destinationRevealTime = Date.parse('2026-12-02T12:00:00-05:00');
 const birthdayStart = Date.parse('2026-12-04T00:00:00-05:00');
 const birthdayEnd = Date.parse('2026-12-05T00:00:00-05:00');
@@ -402,7 +407,7 @@ for (const greeting of document.querySelectorAll('.birthday-greeting')) {
   greeting.textContent = 'Happy birthday, beautiful. Save me a dance tonight. ♡';
 }
 function tick() {
-  const now = previewTime ?? Date.now();
+  const now = Date.now() + (previewOffset ?? 0);
   document.documentElement.classList.toggle('destination-revealed', now >= destinationRevealTime);
   const isBirthday = now >= birthdayStart && now < birthdayEnd;
   document.documentElement.classList.toggle('is-tal-birthday', isBirthday);
@@ -586,7 +591,7 @@ for (const button of glowButtons) {
 }
 
 document.getElementById('go-home').addEventListener('click', () => {
-  endPreview();
+  document.getElementById('home-preview-slot').append(previewPanel);
   finishChapter(true);
   invitation.hidden = true;
   footer.hidden = true;
@@ -656,6 +661,7 @@ function continueWithPlaylist() {
 
 enterButton.addEventListener('click', () => {
   if (!invitation.hidden) return;
+  document.querySelector('#pass > .wrap').prepend(previewPanel);
   document.body.append(musicToggle);
   welcome.hidden = true;
   syncGlowRings();
@@ -664,7 +670,7 @@ enterButton.addEventListener('click', () => {
   soundtrack.loop = glowActive || !introActive;
   if (!userPaused && soundtrack.paused) playMusic();
 
-  const sectionId = window.location.hash.slice(1);
+  const sectionId = previewPanel.hidden ? window.location.hash.slice(1) : 'pass';
   const target = ['pass', 'clues', 'pack', 'note'].includes(sectionId)
     ? document.getElementById(sectionId) : invitation;
   target.tabIndex = -1;
@@ -675,9 +681,9 @@ const pinDialog = document.getElementById('preview-pin-dialog');
 const pinInput = document.getElementById('preview-pin');
 const pinError = document.getElementById('pin-error');
 const previewPanel = document.getElementById('reveal-preview');
-const previewDates = { before: destinationRevealTime - 1000, after: destinationRevealTime, birthday: birthdayStart };
+const previewDates = { before: destinationRevealTime - 86400000, after: destinationRevealTime, birthday: birthdayStart };
 function showPreview(scene) {
-  previewTime = previewDates[scene];
+  previewOffset = previewDates[scene] - Date.now();
   previewPanel.hidden = false;
   for (const button of previewPanel.querySelectorAll('[data-scene]')) {
     button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
@@ -685,7 +691,7 @@ function showPreview(scene) {
   tick();
 }
 function endPreview() {
-  previewTime = null;
+  previewOffset = null;
   previewPanel.hidden = true;
   tick();
 }
@@ -713,20 +719,18 @@ document.getElementById('preview-pin-form').addEventListener('submit', event => 
     return;
   }
   pinDialog.close();
-  showPreview('after');
-  enterButton.click();
-  const pass = document.getElementById('pass');
-  previewPanel.querySelector('[data-scene="after"]').focus({ preventScroll: true });
-  pass.scrollIntoView({ behavior: 'instant', block: 'start' });
+  document.getElementById('home-preview-slot').append(previewPanel);
+  showPreview('before');
+  previewPanel.querySelector('[data-scene="before"]').focus({ preventScroll: true });
+  document.querySelector('.welcome-date').scrollIntoView({ behavior: 'instant', block: 'center' });
 });
 for (const button of previewPanel.querySelectorAll('[data-scene]')) {
   button.addEventListener('click', () => showPreview(button.dataset.scene));
 }
 document.getElementById('exit-preview').addEventListener('click', () => {
   endPreview();
-  const pass = document.getElementById('pass');
-  pass.tabIndex = -1;
-  pass.focus({ preventScroll: true });
+  const target = invitation.hidden ? enterButton : document.getElementById('pass');
+  target.focus({ preventScroll: true });
 });
 soundtrack.addEventListener('ended', continueWithPlaylist);
 
