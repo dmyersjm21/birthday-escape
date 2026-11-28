@@ -252,6 +252,29 @@ html:not(.destination-revealed) #pass .after-reveal,
   .birthday-glow[aria-pressed="false"]:hover { background: #60344a; }
 }
 
+.hero .birthday-glow[aria-pressed="false"] {
+  position: relative;
+  box-shadow: 0 0 5px #ffd7a466, 0 0 13px #f67c933d;
+}
+.hero .birthday-glow[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 1px solid #ffc49d;
+  border-radius: inherit;
+  box-shadow: 0 0 7px 2px #ffbc8366, 0 0 14px 3px #fd729055;
+  pointer-events: none;
+  animation: birthday-warmth 3.2s ease-in-out infinite;
+}
+@keyframes birthday-warmth {
+  0%, 100% { opacity: .2; transform: scale(1); }
+  55% { opacity: .82; transform: scale(1.025, 1.10); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .birthday-glow[aria-pressed="false"]::after { animation-name: birthday-light; }
+  @keyframes birthday-light { 0%, 100% { opacity: .22; } 55% { opacity: .75; } }
+}
+
 @media (max-width: 700px) {
 .welcome-sound .music-toggle {
   position: static; width: fit-content; min-height: 44px;
