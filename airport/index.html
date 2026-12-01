@@ -20,34 +20,28 @@ input{display:block;font:inherit;width:100%;max-width:390px;padding:11px;margin:
 <form id="unlock" hidden><label for="code">Use the private link Damion sent you, or enter the code from the end of that link.</label>
 <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="btn" type="submit">Show my pass</button></form>
 <noscript>Enable JavaScript to open your private boarding pass.</noscript>
-</main><script>
+</main><script src="./access.js"></script><script>
 const statusText = document.getElementById('status');
 const form = document.getElementById('unlock');
 const card = document.getElementById('card');
 const codeField = document.getElementById('code');
-function bytes(base64) {
-  return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
-}
 async function showPass(code) {
-  if (!/^[A-Za-z0-9_-]{22}$/.test(code)) {
-    statusText.textContent = code ? 'Please copy the complete private link or code.' : '';
-    form.hidden = false;
-    return;
-  }
   form.hidden = true;
   statusText.textContent = 'Opening your pass…';
   try {
-    const response = await fetch('./document.bin');
-    if (!response.ok) throw new Error('Download failed');
-    const packet = new Uint8Array(await response.arrayBuffer());
-    const key = await crypto.subtle.importKey('raw', bytes(code.replace(/-/g, '+').replace(/_/g, '/') + '=='), 'AES-GCM', false, ['decrypt']);
-    const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:packet.slice(0,12)}, key, packet.slice(12));
-    const data = JSON.parse(new TextDecoder().decode(clear));
+    const key = code ? await passAccess.importCode(code) : await passAccess.storedKey();
+    if (!key) {
+      statusText.textContent = '';
+      form.hidden = false;
+      return;
+    }
+    const data = await passAccess.readPass(key);
+    if (code) { try { await passAccess.storedKey(key); } catch {} }
     const barcode = document.getElementById('barcode');
     barcode.src = 'data:image/png;base64,' + data.barcode;
     await barcode.decode();
     document.getElementById('summary').src = 'data:image/png;base64,' + data.preview;
-    const pdfURL = URL.createObjectURL(new Blob([bytes(data.pdf)], {type:'application/pdf'}));
+    const pdfURL = URL.createObjectURL(new Blob([passAccess.bytes(data.pdf)], {type:'application/pdf'}));
     document.getElementById('open-pdf').href = pdfURL;
     document.getElementById('save-pdf').href = pdfURL;
     codeField.value = '';
