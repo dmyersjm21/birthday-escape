@@ -1,8 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Set up Tal’s phone</title>
 <style>*{box-sizing:border-box}body{margin:0;padding:24px;background:#301d32;color:#fff5e8;font:16px/1.5 system-ui,sans-serif}main{max-width:26rem;margin:auto}h1{font:32px Georgia,serif}img{display:block;width:100%;max-width:360px;height:auto;background:white}img[hidden]{display:none}</style></head>
 <body><main><h1>Set up Tal’s phone</h1><p>Have Tal scan this once and open the birthday card in the browser she’ll use at the airport. Wait for “This browser is ready.”</p>
-<img id="pair" hidden alt="Private QR code to set up Tal’s browser"><p id="status" role="status"></p></main><script src="./access.js"></script><script>
+<img id="pair" hidden alt="Private QR code to set up Tal’s browser"><p id="status" role="status"></p></main><script src="./access.js?v=short-pass"></script><script>
+function expireSetup() {
+  if (!passAccess.expired()) return false;
+  const qr = document.getElementById('pair');
+  if (qr.hasAttribute('src')) URL.revokeObjectURL(qr.src);
+  qr.hidden = true;
+  qr.removeAttribute('src');
+  document.getElementById('status').textContent = 'Boarding pass access has ended.';
+  return true;
+}
+setInterval(expireSetup, 1000);
+window.addEventListener('pageshow', expireSetup);
 (async () => { try {
+  if (expireSetup()) return;
   const code = location.hash.slice(1);
   const key = code ? await passAccess.importCode(code) : await passAccess.storedKey();
   if (!key) throw Error();
@@ -10,6 +22,6 @@
   const qr = document.getElementById('pair');
   qr.src = URL.createObjectURL(new Blob([image], {type:'image/png'}));
   await qr.decode();
-  qr.hidden = false;
+  if (!expireSetup()) qr.hidden = false;
 } catch { document.getElementById('status').textContent = 'Open the private setup link from Damion’s chat to show the QR.'; } })();
 </script></body></html>

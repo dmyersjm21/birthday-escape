@@ -348,6 +348,8 @@ html:not(.destination-revealed) #pass .after-reveal,
 #home-preview-slot #reveal-preview { margin: 12px auto; max-width: 460px; }
 #reveal-preview strong { display: block; margin-bottom: 6px; }
 .ticket { position: relative; }
+#ticket-word { background:transparent; border:0; padding:0; color:inherit; font:inherit; letter-spacing:inherit; text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:.12em; text-decoration-thickness:1px; }
+#ticket-password-form input { display:block; width:100%; font:inherit; padding:10px; margin:8px 0 12px; border:1px solid #886e76; border-radius:8px; }
 #airport-trigger { margin-top: 16px; }
 .ticket:has(#airport-trigger:not([hidden])) { cursor: pointer; }
 #airport-dialog { width: min(34rem, calc(100% - 20px)); max-height: 90dvh; box-sizing: border-box; padding: 16px; border: 0; border-radius: 16px; background: #fff5e8; color: #301d32; }
@@ -427,7 +429,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <strong>Card preview</strong>
   <div class="preview-actions" role="group" aria-label="Preview controls">
     <button type="button" data-scene="before">Before reveal</button><button type="button" data-scene="after">After reveal</button><button type="button" data-scene="birthday">Birthday</button><button type="button" id="exit-preview">End preview</button>
-  </div></div><div class="head"><div><div class="eyebrow">01 / Your invitation</div><h2>Ticket to somewhere.</h2></div><p class="before-reveal">Destination classified. Birthday girl confirmed.</p><p class="after-reveal">The secret’s out, birthday girl. Let’s go.</p></div><div class="ticket"><div class="ticketmain"><div class="eyebrow">Birthday escape · Boarding pass</div><div class="route"><div><strong>KIN</strong><span>Our starting point</span></div><div class="plane" aria-hidden="true"><span class="plane-icon">✈</span></div><div class="destination" aria-live="polite" aria-atomic="true"><div class="before-reveal"><strong class="destination-mark"><span class="destination-mystery" aria-hidden="true">???</span><span class="destination-hint">Where the rain wears sunshine</span></strong><span>Somewhere special</span></div><div class="after-reveal"><strong>PTY</strong><span>Panama City</span></div></div></div><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">Passenger</div><b>Talitha</b></div><div><div class="eyebrow">Departure</div><b>02 Dec · 3:03 PM</b></div></div><button type="button" class="btn" id="airport-trigger" aria-haspopup="dialog" hidden>Show my airport barcode</button></div><div class="ticketstub"><div><div class="eyebrow">Travel companion</div><b>Yours truly ♡</b><div style="font-size:12px;margin-top:8px">Two seats. One adventure.</div></div><div class="barcode" aria-hidden="true"></div></div></div><p class="birthday-greeting"></p><img class="after-reveal arrival-postcard" src="arrival-postcard.jpg" loading="lazy" decoding="async" width="1536" height="1024" alt="Welcome to Panama. An illustrated sunset over the Panama City skyline and bay."><div id="pass-countdown"><div class="eyebrow" id="countlabel" style="margin-top:30px">Until we take off</div><div class="timer" role="timer" aria-label="Countdown to next travel milestone"><div class="unit"><b id="days">00</b><small>Days</small></div><div class="unit"><b id="hours">00</b><small>Hours</small></div><div class="unit"><b id="mins">00</b><small>Minutes</small></div><div class="unit"><b id="secs">00</b><small>Seconds</small></div></div><p class="status" id="status">All times in Jamaica time (UTC−5).</p></div><div class="flights"><div class="flight"><small>Wednesday · 2 December</small><b>3:03 PM → 5:03 PM</b><small>Outbound · Takeoff → landing</small></div><div class="flight"><small>Sunday · 6 December</small><b>11:57 AM → 1:50 PM</b><small>Return · Takeoff → landing</small></div></div></div></section>
+  </div></div><div class="head"><div><div class="eyebrow">01 / Your invitation</div><h2><span id="ticket-label">Ticket</span><button type="button" hidden id="ticket-word" aria-label="Ticket: open your official boarding pass" aria-haspopup="dialog">Ticket</button> to somewhere.</h2></div><p class="before-reveal">Destination classified. Birthday girl confirmed.</p><p class="after-reveal">The secret’s out, birthday girl. Let’s go.</p></div><div class="ticket"><div class="ticketmain"><div class="eyebrow">Birthday escape · Boarding pass</div><div class="route"><div><strong>KIN</strong><span>Our starting point</span></div><div class="plane" aria-hidden="true"><span class="plane-icon">✈</span></div><div class="destination" aria-live="polite" aria-atomic="true"><div class="before-reveal"><strong class="destination-mark"><span class="destination-mystery" aria-hidden="true">???</span><span class="destination-hint">Where the rain wears sunshine</span></strong><span>Somewhere special</span></div><div class="after-reveal"><strong>PTY</strong><span>Panama City</span></div></div></div><div style="display:flex;justify-content:space-between;gap:12px"><div><div class="eyebrow">Passenger</div><b>Talitha</b></div><div><div class="eyebrow">Departure</div><b>02 Dec · 3:03 PM</b></div></div><button type="button" class="btn" id="airport-trigger" aria-haspopup="dialog" hidden>Show my airport barcode</button></div><div class="ticketstub"><div><div class="eyebrow">Travel companion</div><b>Yours truly ♡</b><div style="font-size:12px;margin-top:8px">Two seats. One adventure.</div></div><div class="barcode" aria-hidden="true"></div></div></div><p class="birthday-greeting"></p><img class="after-reveal arrival-postcard" src="arrival-postcard.jpg" loading="lazy" decoding="async" width="1536" height="1024" alt="Welcome to Panama. An illustrated sunset over the Panama City skyline and bay."><div id="pass-countdown"><div class="eyebrow" id="countlabel" style="margin-top:30px">Until we take off</div><div class="timer" role="timer" aria-label="Countdown to next travel milestone"><div class="unit"><b id="days">00</b><small>Days</small></div><div class="unit"><b id="hours">00</b><small>Hours</small></div><div class="unit"><b id="mins">00</b><small>Minutes</small></div><div class="unit"><b id="secs">00</b><small>Seconds</small></div></div><p class="status" id="status">All times in Jamaica time (UTC−5).</p></div><div class="flights"><div class="flight"><small>Wednesday · 2 December</small><b>3:03 PM → 5:03 PM</b><small>Outbound · Takeoff → landing</small></div><div class="flight"><small>Sunday · 6 December</small><b>11:57 AM → 1:50 PM</b><small>Return · Takeoff → landing</small></div></div></div></section>
 <section class="section" id="clues"><div class="wrap"><div class="head"><div><div class="eyebrow">02 / The mystery itinerary</div><h2>Five little chapters.</h2></div><p>Tap a card to reveal a clue and hear a little of the day.</p></div><div class="cards">
 <button class="clue" data-sound="chapter-sounds/arrival-chime.wav" aria-expanded="false"><span class="daytop"><span class="tag">Wed · 02 Dec</span><span class="symbol">☾</span></span><span><h3>Somewhere new</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A new skyline, a good meal and a little time to wander hand in hand. No rush tonight.</span></span></button>
 <button class="clue" data-sound="chapter-sounds/02.m4a" aria-expanded="false"><span class="daytop"><span class="tag">Thu · 03 Dec · Early start</span><span class="symbol">⌖</span></span><span><h3>Curiosity looks good on you</h3><span class="prompt">Tap for your clue ✦</span><span class="hint">A little history, something larger than life and streets with stories to tell. Comfortable shoes, please.</span></span></button>
@@ -445,11 +447,15 @@ html:not(.destination-revealed) #pass .after-reveal,
 <section class="section" id="pack"><div class="wrap"><div class="head"><div><div class="eyebrow">03 / Pack a little magic</div><h2>What to bring.</h2></div><p>Enough hints to pack properly. Not enough to give the game away.</p></div><div class="packing" id="packing"></div><div class="progress"><i id="bar"></i></div><p class="status" id="packstatus"></p></div></section>
 <section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-confetti" aria-hidden="true"></div><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a whole lot of romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p>Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
 <dialog id="airport-dialog" aria-labelledby="airport-heading"><div class="airport-head"><h2 id="airport-heading">Your boarding pass</h2><button type="button" id="airport-close" autofocus>Close</button></div>
-<p id="airport-status" role="status"></p><section id="airport-document" hidden>
+<form id="ticket-password-form" hidden>
+<label for="ticket-password">Enter your ticket password</label>
+<input id="ticket-password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" required>
+<button class="btn" type="submit">View boarding pass</button>
+</form><p id="airport-status" role="status"></p><section id="airport-document" hidden>
 <img id="airport-barcode" alt="Tal’s official boarding barcode"><p>Show this barcode to the agent or scanner.</p>
 <a id="airport-pdf" class="btn" target="_blank" rel="noopener">Open official PDF</a>
 <a id="airport-save" class="btn" download="Tal-boarding-pass.pdf">Save PDF</a></section></dialog>
-<script src="airport/access.js"></script><script>
+<script src="airport/access.js?v=short-pass"></script><script>
 const homeLanding = '2026-12-06T13:50:00-05:00';
 const milestones=[['Until we take off','2026-12-02T15:03:00-05:00'],['Until we touch down','2026-12-02T17:03:00-05:00'],['Until your birthday','2026-12-04T00:00:00-05:00'],['Until our journey home','2026-12-06T11:57:00-05:00'],['Until we land back home',homeLanding]];
 let previewOffset = null;
@@ -464,16 +470,21 @@ const passDialog = document.getElementById('airport-dialog');
 const passTrigger = document.getElementById('airport-trigger');
 const airportStatus = document.getElementById('airport-status');
 const setupStatus = document.getElementById('phone-setup');
+const ticketForm = document.getElementById('ticket-password-form');
+const ticketPassword = document.getElementById('ticket-password');
 let deviceKey;
 let passAttempt = 0;
 function currentPassAvailable() {
   const now = Date.now();
-  return Boolean(deviceKey) && now >= destinationRevealTime && now < destinationHideTime;
+  return Boolean(deviceKey) && now >= destinationRevealTime && !passAccess.expired();
 }
 function syncPassAccess() {
   const available = currentPassAvailable() && document.documentElement.classList.contains('destination-revealed');
   passTrigger.hidden = !available;
-  if (!available && passDialog.open) passDialog.close();
+  const showTicket = ticketRevealed();
+  document.getElementById('ticket-word').hidden = !showTicket;
+  document.getElementById('ticket-label').hidden = showTicket;
+  if (!showTicket && passDialog.open) passDialog.close();
 }
 async function preparePhone() {
   const fragment = new URLSearchParams(location.hash.slice(1));
@@ -499,14 +510,48 @@ async function preparePhone() {
 passTrigger.closest('.ticket').addEventListener('click', event => {
   if (!passTrigger.hidden && !event.target.closest('button')) passTrigger.click();
 });
-passTrigger.addEventListener('click', async () => {
-  if (!currentPassAvailable()) return;
-  const attempt = ++passAttempt;
-  airportStatus.textContent = 'Opening your boarding pass…';
+function ticketRevealed() {
+  return !passAccess.expired() && document.documentElement.classList.contains('destination-revealed') && Date.now() + (previewOffset ?? 0) < passAccess.expiresAt;
+}
+document.getElementById('ticket-word').addEventListener('click', () => {
+  if (!ticketRevealed()) return;
+  ticketForm.hidden = false;
+  airportStatus.textContent = '';
   passDialog.showModal();
+  ticketPassword.focus();
+});
+ticketForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!ticketRevealed() || !passDialog.open) return;
+  const attempt = ++passAttempt;
+  const submit = ticketForm.querySelector('button');
+  submit.disabled = true;
+  airportStatus.textContent = 'Checking your password…';
   try {
-    const data = await passAccess.readPass(deviceKey);
-    if (attempt !== passAttempt || !passDialog.open || !currentPassAvailable()) return;
+    const key = await passAccess.passwordKey(ticketPassword.value);
+    if (attempt !== passAttempt || !passDialog.open) return;
+    await displayAirportPass(key, attempt);
+  } catch (error) {
+    if (attempt === passAttempt) {
+      airportStatus.textContent = error.name === 'OperationError' ? 'That password didn’t match. Try again.' : 'Couldn’t unlock the pass. Check your connection and try again.';
+      ticketPassword.select();
+    }
+  } finally {
+    if (attempt === passAttempt) submit.disabled = false;
+  }
+});
+passTrigger.addEventListener('click', () => {
+  if (!currentPassAvailable()) return;
+  passDialog.showModal();
+  displayAirportPass(deviceKey, ++passAttempt);
+});
+async function displayAirportPass(key, attempt) {
+  airportStatus.textContent = 'Opening your boarding pass…';
+  try {
+    const data = await passAccess.readPass(key);
+    if (attempt !== passAttempt || !passDialog.open || !ticketRevealed()) return;
+    ticketForm.hidden = true;
+    ticketPassword.value = '';
     const image = document.getElementById('airport-barcode');
     image.src = 'data:image/png;base64,' + data.barcode;
     const openPDF = document.getElementById('airport-pdf');
@@ -517,10 +562,13 @@ passTrigger.addEventListener('click', async () => {
   } catch {
     if (attempt === passAttempt) airportStatus.textContent = 'Couldn’t load the pass. Check your connection, then close and tap again.';
   }
-});
+}
 document.getElementById('airport-close').addEventListener('click', () => passDialog.close());
 passDialog.addEventListener('close', () => {
   passAttempt++;
+  ticketForm.reset();
+  ticketForm.hidden = true;
+  ticketForm.querySelector('button').disabled = false;
   document.getElementById('airport-document').hidden = true;
   document.getElementById('airport-barcode').removeAttribute('src');
   const openPDF = document.getElementById('airport-pdf');

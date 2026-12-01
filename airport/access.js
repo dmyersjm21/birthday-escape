@@ -1,6 +1,23 @@
 // The invitation and airport pass use the same browser credential.
 window.passAccess = (() => {
   const airport = new URL('.', document.currentScript.src);
+  const expiresAt = Date.parse('2026-12-02T16:30:00-05:00');
+  const expired = () => Date.now() >= expiresAt;
+  function assertOpen() {
+    if (expired()) throw Error('Boarding pass access has ended.');
+  }
+  async function passwordKey(password) {
+    assertOpen();
+    const response = await fetch('https://api.github.com/repos/dmyersjm21/birthday-escape/releases/tags/airport-check-in-2026', {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'});
+    if (!response.ok) throw Error('Pass unavailable');
+    const release = await response.json();
+    const packet = bytes(release.body.trim());
+    const input = new TextEncoder().encode(password.trim().toLowerCase());
+    const material = await crypto.subtle.importKey('raw', input, 'PBKDF2', false, ['deriveKey']);
+    const wrapper = await crypto.subtle.deriveKey({name:'PBKDF2', hash:'SHA-256', salt:packet.slice(0,16), iterations:1200000}, material, {name:'AES-GCM', length:256}, false, ['unwrapKey']);
+    assertOpen();
+    return crypto.subtle.unwrapKey('raw', packet.slice(28), wrapper, {name:'AES-GCM', iv:packet.slice(16,28)}, 'AES-GCM', false, ['decrypt']);
+  }
   function openStore() {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open('tal-airport-2026', 1);
@@ -28,6 +45,7 @@ window.passAccess = (() => {
     return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   }
   async function decrypt(file, key) {
+    assertOpen();
     const url = new URL(file, airport);
     let response;
     try {
@@ -38,10 +56,11 @@ window.passAccess = (() => {
       if (!response) throw error;
     }
     const packet = new Uint8Array(await response.arrayBuffer());
+    assertOpen();
     return crypto.subtle.decrypt({name:'AES-GCM', iv:packet.slice(0,12)}, key, packet.slice(12));
   }
   async function readPass(key) {
     return JSON.parse(new TextDecoder().decode(await decrypt('document.bin', key)));
   }
-  return {storedKey, bytes, importCode, decrypt, readPass};
+  return {storedKey, bytes, importCode, decrypt, readPass, passwordKey, expiresAt, expired};
 })();
