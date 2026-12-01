@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#301d32">
+<title>Your boarding pass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#301d32;color:#fff5e8;font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:clamp(18px,5vw,38px)}h1{font:normal clamp(30px,7vw,46px)/1.12 Georgia,serif;margin:12px 0 20px}
+img{display:block;width:100%;height:auto;background:white}#barcode{border:6px solid white;border-radius:10px}#summary{margin:18px 0;border-radius:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.btn{display:inline-block;border:1px solid #deb481;border-radius:24px;padding:11px 16px;background:#edc28c;color:#281923;font:600 16px/1.4 system-ui;text-decoration:none;cursor:pointer}.secondary{color:#fff1d9;background:transparent}
+input{display:block;font:inherit;width:100%;max-width:390px;padding:11px;margin:8px 0 14px;border-radius:7px;border:1px solid #cfadc1}
+#status{color:#f2d3b1}#status:empty{display:none}[hidden]{display:none!important}
+</style></head><body><main><h1>Your boarding pass</h1>
+<p id="status" role="status">Opening your pass…</p>
+<section id="card" aria-label="Airport boarding pass" hidden>
+<img id="barcode" alt="Tal’s boarding barcode. Present this to the agent or scanner.">
+<p>Show this barcode to the agent or scanner.</p>
+<div class="actions"><a id="open-pdf" class="btn">Open official PDF</a><a id="save-pdf" class="btn secondary" download="Tal-boarding-pass.pdf">Save PDF</a></div>
+<img id="summary" alt="Passenger and flight details from Tal’s airline boarding pass">
+</section>
+<form id="unlock" hidden><label for="code">Use the private link Damion sent you, or enter the code from the end of that link.</label>
+<input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="btn" type="submit">Show my pass</button></form>
+<noscript>Enable JavaScript to open your private boarding pass.</noscript>
+</main><script>
+const statusText = document.getElementById('status');
+const form = document.getElementById('unlock');
+const card = document.getElementById('card');
+const codeField = document.getElementById('code');
+function bytes(base64) {
+  return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+}
+async function showPass(code) {
+  if (!/^[A-Za-z0-9_-]{22}$/.test(code)) {
+    statusText.textContent = code ? 'Please copy the complete private link or code.' : '';
+    form.hidden = false;
+    return;
+  }
+  form.hidden = true;
+  statusText.textContent = 'Opening your pass…';
+  try {
+    const response = await fetch('./document.bin');
+    if (!response.ok) throw new Error('Download failed');
+    const packet = new Uint8Array(await response.arrayBuffer());
+    const key = await crypto.subtle.importKey('raw', bytes(code.replace(/-/g, '+').replace(/_/g, '/') + '=='), 'AES-GCM', false, ['decrypt']);
+    const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:packet.slice(0,12)}, key, packet.slice(12));
+    const data = JSON.parse(new TextDecoder().decode(clear));
+    const barcode = document.getElementById('barcode');
+    barcode.src = 'data:image/png;base64,' + data.barcode;
+    await barcode.decode();
+    document.getElementById('summary').src = 'data:image/png;base64,' + data.preview;
+    const pdfURL = URL.createObjectURL(new Blob([bytes(data.pdf)], {type:'application/pdf'}));
+    document.getElementById('open-pdf').href = pdfURL;
+    document.getElementById('save-pdf').href = pdfURL;
+    codeField.value = '';
+    statusText.textContent = '';
+    card.hidden = false;
+  } catch (error) {
+    statusText.textContent = error.name === 'OperationError' ? 'That code didn’t open the pass. Try the private link again.' : 'Couldn’t load your pass. Check your connection and try again.';
+    form.hidden = false;
+  }
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  showPass(codeField.value.trim());
+});
+showPass(location.hash.slice(1));
+window.addEventListener('hashchange', () => location.reload());
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script></body></html>
