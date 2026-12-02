@@ -110,7 +110,8 @@ dialog{border:1px solid #c8a4bd7a;background:#271b32;color:var(--cream);padding:
 }
 
 /* Transparent performances occupy the same frame as a photograph. */
-.cutout-show .memory-image { -webkit-mask: none; mask: none; overflow: hidden; }
+.cutout-show .memory-image { overflow: hidden; }
+.cutout-show .memory-echo { display: none; }
 .cutout-show #player.clip { width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 #dance-film { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cutout-show .cutout-ready #photo { visibility: hidden; }
