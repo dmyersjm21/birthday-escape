@@ -3,6 +3,7 @@
   const get = id => document.getElementById(id);
   const player = get('player');
   const photo = get('photo');
+  const cutout = createCutoutVideo(get('dance-film'), player);
   const frame = get('float');
   const stage = get('stage');
   const beatSparks = createAlbumSparkles(get('beat-sparks'));
@@ -18,6 +19,7 @@
   const assets = new Map();
   const positions = new Map();
   let catalog, mediaKey, item, index = 0, sequence = 0, owner = '';
+  let primaryCount = 0;
   let ready = false, running = false, ended = false, failed = false, resumeLibrary = false;
   let elapsed = 0, last = 0, timerFrame = 0, starting = false, gridURL;
   let preview = false;
@@ -25,7 +27,7 @@
   function checkDate() {
     if (Date.now() < opening && !preview) return;
     unlock.hidden = false;
-    get('invitation').textContent = 'All those places. All those versions of us.';
+    get('invitation').textContent = 'A birthday album for you, Tal.';
     clearInterval(dateClock);
   }
   const dateClock = setInterval(checkDate, 1000);
@@ -44,7 +46,7 @@
 
   function leavePhoto(direction) {
     stage.querySelector('.memory-echo')?.remove();
-    if (motionQuery.matches || !item || photo.hidden || !photo.complete || frame.style.visibility==='hidden') return;
+    if (motionQuery.matches || !item || item.kind!=='photo' || photo.hidden || !photo.complete || frame.style.visibility==='hidden') return;
     const echo=document.createElement('div');
     echo.className='memory-echo';
     echo.setAttribute('aria-hidden','true');
@@ -237,7 +239,7 @@
     label();
   }
   function advance() {
-    if (index < catalog.items.length-1) select(index+1,true);
+    if (!item.finale && index < catalog.items.length-1) select(index+1,true);
     else {
       pause();
       ended = true;
@@ -261,6 +263,7 @@
         if (elapsed >= photoDuration()) { advance(); return; }
       }
     }
+    if (item.cutout) cutout.draw();
     if (player.paused || player.readyState < 2) beatSparks.clear();
     else {
       const video = item.kind === 'video';
@@ -320,15 +323,21 @@
     }
     player.classList.toggle('clip',clip);
     player.removeAttribute('poster');
+    // WebKit may decode a video at its element size when painting it to a canvas.
+    player.style.width=item.cutout ? (2*item.w)+'px' : '';
+    player.style.height=item.cutout ? item.h+'px' : '';
+    cutout.setActive(Boolean(item.cutout));
+    document.body.classList.toggle('cutout-show',Boolean(item.cutout));
     photo.hidden=true;
     frame.style.visibility='hidden';
     document.body.classList.toggle('clip-show',clip);
     get('chapter').textContent=item.chapter;
-    get('position').textContent=String(index+1).padStart(2,'0')+' / '+catalog.items.length;
-    get('credit').textContent=clip ? '♫  Original video sound' : '♫  '+track.credit;
+    const number=item.bonus ? index-primaryCount+1 : index+1;
+    get('position').textContent=item.bonus ? 'Video '+number+' / '+(catalog.items.length-primaryCount) : String(number).padStart(2,'0')+' / '+primaryCount;
+    get('credit').textContent='♫  '+(clip ? (item.credit || 'Original video sound') : track.credit);
     get('caption').textContent=item.title || '';
     get('caption').hidden=!item.title;
-    get('prev').disabled=index===0; get('next').disabled=index===catalog.items.length-1;
+    get('prev').disabled=index===0; get('next').disabled=Boolean(item.finale) || index===catalog.items.length-1;
     get('timer').value=0;
     label(); fit();
     message('');
@@ -337,7 +346,7 @@
     const appearance = (async () => {
       const url=await assetURL(clip ? item.poster : item.asset);
       if (turn!==sequence) return;
-      if (clip) player.poster=url;
+      if (clip && !item.cutout) player.poster=url;
       else {
         photo.src=url;
         photo.alt=item.alt || item.title || 'Birthday album photo '+(index+1);
@@ -350,7 +359,7 @@
     })();
     const media = (async () => {
       if (!needsSource) {
-        if (!automatic && Number.isFinite(item.songStart)) seekWhenReady(item.songStart);
+        if (!automatic && (clip || Number.isFinite(item.songStart))) seekWhenReady(clip ? 0 : item.songStart);
         return;
       }
       const url=await assetURL(clip ? item.asset : track.asset);
@@ -379,7 +388,11 @@
   }
   get('toggle').addEventListener('click',toggle);
   get('prev').addEventListener('click',()=>select(index-1));
-  get('next').addEventListener('click',()=>select(index+1));
+  function adjacent(direction) {
+    if (direction > 0 && item?.finale) return;
+    select(index+direction);
+  }
+  get('next').addEventListener('click',()=>adjacent(1));
   function finishRecording() {
     if (!ready || !running) return;
     if (item.kind === 'video') { advance(); return; }
@@ -404,18 +417,23 @@
   stage.addEventListener('pointerup',e=>{
     if (!swipe || e.pointerId!==swipe.id) return;
     const dx=e.clientX-swipe.x, dy=e.clientY-swipe.y; swipe=null;
-    if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.25) select(index+(dx<0?1:-1));
+    if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.25) adjacent(dx<0?1:-1);
   });
   document.addEventListener('keydown',e=>{
     if (!catalog || library.open || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if (e.key==='ArrowRight' || e.key==='ArrowLeft') { e.preventDefault(); select(index+(e.key==='ArrowRight'?1:-1)); }
+    if (e.key==='ArrowRight' || e.key==='ArrowLeft') { e.preventDefault(); adjacent(e.key==='ArrowRight'?1:-1); }
   });
   function fillGrid() {
     if (get('tiles').childElementCount) return;
     catalog.items.forEach((m,i)=>{
       const btn=document.createElement('button'), n=document.createElement('span');
-      btn.type='button'; n.textContent=String(i+1);
-      btn.setAttribute('aria-label',[m.kind==='video'?'Video':'Photo',i+1,m.alt || m.title].filter(Boolean).join(' '));
+      if (m.bonus && i===primaryCount) {
+        const heading=document.createElement('h3');
+        heading.className='library-bonus';heading.textContent='More birthday memories';
+        get('tiles').append(heading);
+      }
+      btn.type='button'; n.textContent=String(m.bonus ? i-primaryCount+1 : i+1);
+      btn.setAttribute('aria-label',[m.finale?'Finale':m.kind==='video'?'Video':'Photo',n.textContent,m.alt || m.title].filter(Boolean).join(' '));
       const columns=catalog.grid.columns || 8, rows=catalog.grid.rows || 9;
       const thumb=m.thumbIndex ?? i;
       btn.style.backgroundSize=(columns*100)+'% '+(rows*100)+'%';
@@ -432,7 +450,7 @@
   }
   get('browse').addEventListener('click',async()=>{
     resumeLibrary=running; pause(); fillGrid();
-    const tiles=[...get('tiles').children];
+    const tiles=[...get('tiles').querySelectorAll('button')];
     tiles.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
     library.showModal();
     tiles[index].scrollIntoView({block:'nearest'});
@@ -466,6 +484,8 @@
       try { plain=await decrypt(wrap,unbase(box.payload)); }
       catch { status.textContent='That PIN didn’t open the album. Try again.'; field.select(); return; }
       catalog=JSON.parse(new TextDecoder().decode(plain));
+      const firstBonus=catalog.items.findIndex(memory=>memory.bonus);
+      primaryCount=firstBonus<0 ? catalog.items.length : firstBonus;
       mediaKey=await crypto.subtle.importKey('raw',unbase(catalog.key),'AES-GCM',false,['decrypt']);
       delete catalog.key;
       await openStreamSession();
