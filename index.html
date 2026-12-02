@@ -611,13 +611,19 @@ setInterval(tick, 1000);
 window.addEventListener('pageshow', tick);
 for (const link of document.querySelectorAll('.album-entry')) {
   link.addEventListener('click', () => {
+    stopCardAudio();
     try {
       if (previewOffset !== null && Date.now() < birthdayStart) sessionStorage.setItem('tal-album-birthday-preview','yes');
       else sessionStorage.removeItem('tal-album-birthday-preview');
     } catch {}
   });
 }
-window.addEventListener('pagehide', () => document.getElementById('soundtrack').pause());
+function stopCardAudio() {
+  playRequest++;
+  finishChapter(false);
+  soundtrack.pause();
+}
+window.addEventListener('pagehide', stopCardAudio);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick();
 });
@@ -1000,7 +1006,7 @@ musicToggle.addEventListener('click', () => {
 
 function startMusicOnTap(event) {
   // These controls already handle playback directly in the same gesture.
-  if (event.target.closest?.('#music-toggle, #enter-invitation, #replay-flight, .birthday-glow, #go-home, .track')) return;
+  if (event.target.closest?.('#music-toggle, #enter-invitation, #replay-flight, .birthday-glow, #go-home, .track, .album-entry')) return;
   if (soundtrack.paused && !userPaused && !chapterScene) playMusic();
 }
 
