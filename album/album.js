@@ -152,7 +152,8 @@
         const asset=clip?item.asset:catalog.songs[item.song].asset;
         const url=await assetURL(asset);
         if (sequence!==turn) return;
-        setSource(url,owner,player.currentTime || item.songStart || (clip ? 0 : positions.get(owner)) || 0);
+        const start = clip ? 0 : (item.songStart ?? positions.get(owner) ?? 0);
+        setSource(url,owner,player.currentTime || start);
         ready=true; running=running&&!document.hidden&&!library.open;
         message(''); label();
       } catch {
