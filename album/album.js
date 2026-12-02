@@ -44,9 +44,9 @@
   }
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function leavePhoto(direction) {
+  function leavePhoto(direction, automatic) {
     stage.querySelector('.memory-echo')?.remove();
-    if (motionQuery.matches || !item || item.kind!=='photo' || photo.hidden || !photo.complete || frame.style.visibility==='hidden') return;
+    if (!automatic || motionQuery.matches || !item || item.kind!=='photo' || photo.hidden || !photo.complete || frame.style.visibility==='hidden') return;
     const echo=document.createElement('div');
     echo.className='memory-echo';
     echo.setAttribute('aria-hidden','true');
@@ -64,17 +64,25 @@
     ],{duration:1600,easing:'ease-out',fill:'both'}).finished.then(()=>echo.remove(),()=>echo.remove());
     return item.asset.file;
   }
-  function cast(direction) {
+  function cast(direction, automatic) {
     const previous = stage.querySelector('.spell');
     if (previous) previous.remove();
+    const surface=get('frame');
+    surface.getAnimations().forEach(animation=>animation.cancel());
     if (motionQuery.matches) return;
     const tilt=(index%2===0?1:-1)*direction;
-    get('frame').getAnimations().forEach(animation=>animation.cancel());
-    get('frame').animate([
-      {transform:'perspective(900px) translate3d('+(-11*tilt)+'px,15px,-34px) rotate3d(.25,1,.2,'+(tilt*31)+'deg) rotateZ('+(-tilt*3)+'deg)',opacity:.12},
-      {transform:'perspective(900px) translate3d('+(tilt*2)+'px,-4px,3px) rotate3d(.2,1,.1,'+(-tilt*4)+'deg) rotateZ('+(tilt*.7)+'deg)',opacity:1,offset:.72},
-      {transform:'perspective(900px) translate3d(0,0,0) rotateY(0deg)'}
-    ],{duration:2100,easing:'cubic-bezier(.22,.65,.3,1)'});
+    if (!automatic) {
+      surface.animate([
+        {opacity:.92, transform:'translateY(3px) rotate('+(-tilt*1.2)+'deg)'},
+        {opacity:1, transform:'none'}
+      ],{duration:360,easing:'ease-out'});
+    } else {
+      surface.animate([
+        {transform:'perspective(900px) translate3d('+(-11*tilt)+'px,15px,-34px) rotate3d(.25,1,.2,'+(tilt*31)+'deg) rotateZ('+(-tilt*3)+'deg)',opacity:.12},
+        {transform:'perspective(900px) translate3d('+(tilt*2)+'px,-4px,3px) rotate3d(.2,1,.1,'+(-tilt*4)+'deg) rotateZ('+(tilt*.7)+'deg)',opacity:1,offset:.72},
+        {transform:'perspective(900px) translate3d(0,0,0) rotateY(0deg)'}
+      ],{duration:2100,easing:'cubic-bezier(.22,.65,.3,1)'});
+    }
     const spell = document.createElement('div');
     spell.className = 'spell';
     spell.setAttribute('aria-hidden', 'true');
@@ -306,7 +314,7 @@
   async function select(target, automatic = false) {
     if (target<0 || target>=catalog.items.length) return;
     const direction=target<index ? -1 : 1;
-    const fadingFile=leavePhoto(direction);
+    const fadingFile=leavePhoto(direction,automatic);
     const turn=++sequence;
     frame.style.animationDelay=-(target%5)*1.17+'s';
     stopTimer();
@@ -336,8 +344,10 @@
     const number=item.bonus ? index-primaryCount+1 : index+1;
     get('position').textContent=item.bonus ? 'Video '+number+' / '+(catalog.items.length-primaryCount) : String(number).padStart(2,'0')+' / '+primaryCount;
     get('credit').textContent='♫  '+(clip ? (item.credit || 'Original video sound') : track.credit);
-    get('caption').textContent=item.title || '';
-    get('caption').hidden=!item.title;
+    const caption=get('caption');
+    caption.style.visibility='hidden';
+    caption.textContent=item.title || '';
+    caption.hidden=!item.title;
     get('prev').disabled=index===0; get('next').disabled=Boolean(item.finale) || index===catalog.items.length-1;
     get('timer').value=0;
     label(); fit();
@@ -356,7 +366,8 @@
         photo.hidden=false;
       }
       frame.style.visibility='visible';
-      fit(); cast(direction);
+      caption.style.visibility='';
+      fit(); cast(direction,automatic);
     })();
     const media = (async () => {
       if (!needsSource) {
@@ -403,6 +414,17 @@
       else advance();
     }
   }
+  // Native phone controls and audio interruptions can pause the element directly.
+  player.addEventListener('pause',()=>{
+    if (ready && running && player.paused && !player.ended && !player.error) pause();
+  });
+  player.addEventListener('playing',()=>{
+    if (!ready || player.paused || running || ended || failed) return;
+    if (document.hidden || library.open) { player.pause(); return; }
+    running=true;
+    label();
+    if (!timerFrame) timerFrame=requestAnimationFrame(step);
+  });
   player.addEventListener('ended', finishRecording);
   player.addEventListener('error',()=>{
     if (!ready || !player.hasAttribute('src') || !item) return;

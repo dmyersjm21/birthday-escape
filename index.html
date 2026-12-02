@@ -361,6 +361,25 @@ html:not(.destination-revealed) #pass .after-reveal,
 #airport-barcode { display: block; width: 100%; height: auto; margin: 14px 0; background: white; }
 #airport-document .btn { margin: 12px 4px 4px 0; }
 #phone-setup { margin: 10px auto; color: var(--gold); font-size: 14px; }
+
+/* Keep the invitation and both music controls within reach on a sideways phone. */
+@media (orientation: landscape) and (min-width: 550px) and (max-width: 1000px) and (max-height: 500px) {
+  .hero .wrap { padding-block: 62px max(10px, env(safe-area-inset-bottom)); }
+  .welcome-flight { height: 54px; }
+  .welcome-plane { width: clamp(60px, 8vw, 76px); }
+  .hero .welcome-dedication { margin-top: 6px; font-size: 22px; }
+  .hero h1 { font-size: clamp(33px, 5.6vw, 49px); margin: 5px 0 9px; line-height: 1; }
+  .hero h1 br { display: none; }
+  .hero .wrap > p:not([hidden]) { margin: 0 auto 10px; font-size: 16px; }
+  .hero #enter-invitation, .hero .birthday-glow { display: inline-block; vertical-align: middle; }
+  .hero .birthday-glow { margin: 0 0 0 8px; }
+  .welcome-sound .music-toggle {
+    position: static; width: fit-content; min-height: 44px; margin: 2px auto 0;
+    padding: 4px 12px; background: transparent; border-color: transparent; box-shadow: none;
+  }
+  .hero .birthday-greeting { font-size: 17px; margin-top: 3px; }
+  .hero .album-entry { margin-top: 4px; min-height: 44px; padding: 6px 14px; font-size: 16px; }
+}
 </style></head><body><audio id="soundtrack" loop preload="none" src="one-more-dance.wav"></audio><header class="hero"><svg class="welcome-tide" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
   <defs>
     <path id="tide-crest" d="M-240 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 q60 -13 120 0t120 0 v80H-240Z"/>
@@ -401,7 +420,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <div id="welcome-countdown" role="timer" aria-label="Time to the next trip milestone"></div>
   <p class="birthday-greeting"></p>
   <a hidden class="album-entry" href="album/">Open our birthday album ✧</a>
-</div><p hidden id="phone-setup" role="status"></p><div id="home-preview-slot"></div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
+</div><p hidden id="phone-setup" role="status"></p><div id="home-preview-slot"></div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your <br>bags, <br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
 <dialog id="preview-pin-dialog" aria-labelledby="pin-label"><form id="preview-pin-form">
   <label id="pin-label" for="preview-pin">Enter your preview PIN</label>
   <input id="preview-pin" type="password" inputmode="numeric" maxlength="5" autocomplete="off" required autofocus>
@@ -447,7 +466,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <p id="guessresult" role="status"></p>
 </form></div></section>
 <section class="section" id="pack"><div class="wrap"><div class="head"><div><div class="eyebrow">03 / Pack a little magic</div><h2>What to bring.</h2></div><p>Enough hints to pack properly. Not enough to give the game away.</p></div><div class="packing" id="packing"></div><div class="progress"><i id="bar"></i></div><p class="status" id="packstatus"></p></div></section>
-<section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-confetti" aria-hidden="true"></div><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a whole lot of romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p>Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
+<section class="letter" id="note"><div class="wrap"><div class="eyebrow">04 / A note for you</div><h2>Before we go…</h2><p style="color:var(--muted);margin:16px 0 24px">Something from me, just for you.</p><button class="btn" id="letterbtn" aria-haspopup="dialog" aria-controls="letter" aria-expanded="false">Open your letter &nbsp; ♡</button><dialog class="letter-dialog" id="letter" aria-labelledby="letter-title"><div class="letter-confetti" aria-hidden="true"></div><div class="letter-dialog-header"><div class="eyebrow" id="letter-title">To my birthday girl</div><button type="button" id="close-letter" autofocus>Close</button></div><div class="letterbox" tabindex="0" role="region" aria-label="Birthday letter"><h3>Tal,</h3><p>I wanted to give you something more than a gift this year. A few days away from our usual routine, a chance to experience something new together and make memories that are ours.</p><p>From the first moment we met to all the little moments in between, I’m grateful for the memories we’ve made. Now let’s add a few more.</p><p>There’s adventure waiting for us, a whole lot of romance, plenty of laughter and, of course, some dancing. I hope you enjoy discovering every surprise along the way.</p><p id="letter-wish">Happy birthday in advance, beautiful.</p><p class="sign">With love, Damion</p></div></dialog></div></section></main><footer hidden>Made for Tal ♡ &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; Our little secret</footer>
 <dialog id="airport-dialog" aria-labelledby="airport-heading"><div class="airport-head"><h2 id="airport-heading">Your boarding pass</h2><button type="button" id="airport-close" autofocus>Close</button></div>
 <form id="ticket-password-form" hidden>
 <label for="ticket-password">Enter your ticket password</label>
@@ -457,7 +476,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 <img id="airport-barcode" alt="Tal’s official boarding barcode"><p>Show this barcode to the agent or scanner.</p>
 <a id="airport-pdf" class="btn" target="_blank" rel="noopener">Open official PDF</a>
 <a id="airport-save" class="btn" download="Tal-boarding-pass.pdf">Save PDF</a></section></dialog>
-<script src="airport/access.js?v=short-pass"></script><script>
+<script id="pass-access-script" src="airport/access.js?v=short-pass"></script><script>
 const homeLanding = '2026-12-06T13:50:00-05:00';
 const milestones=[['Until we take off','2026-12-02T15:03:00-05:00'],['Until we touch down','2026-12-02T17:03:00-05:00'],['Until your birthday','2026-12-04T00:00:00-05:00'],['Until our journey home','2026-12-06T11:57:00-05:00'],['Until we land back home',homeLanding]];
 let previewOffset = null;
@@ -476,9 +495,24 @@ const ticketForm = document.getElementById('ticket-password-form');
 const ticketPassword = document.getElementById('ticket-password');
 let deviceKey;
 let passAttempt = 0;
+let retryingPassAccess = false;
+function retryPassAccess() {
+  if (window.passAccess || retryingPassAccess) return;
+  retryingPassAccess = true;
+  const script = document.createElement('script');
+  script.src = document.getElementById('pass-access-script').src;
+  const finish = () => {
+    retryingPassAccess = false;
+    script.remove();
+    if (window.passAccess) preparePhone();
+  };
+  script.onload = script.onerror = finish;
+  document.head.append(script);
+}
+window.addEventListener('online', retryPassAccess);
 function currentPassAvailable() {
   const now = Date.now();
-  return Boolean(deviceKey) && now >= destinationRevealTime && !passAccess.expired();
+  return Boolean(window.passAccess && deviceKey) && now >= destinationRevealTime && !passAccess.expired();
 }
 function syncPassAccess() {
   const available = currentPassAvailable() && document.documentElement.classList.contains('destination-revealed');
@@ -489,6 +523,7 @@ function syncPassAccess() {
   if (!showTicket && passDialog.open) passDialog.close();
 }
 async function preparePhone() {
+  if (!window.passAccess) return;
   const fragment = new URLSearchParams(location.hash.slice(1));
   if (!fragment.has('setup')) {
     try { deviceKey = await passAccess.storedKey(); } catch {}
@@ -513,7 +548,7 @@ passTrigger.closest('.ticket').addEventListener('click', event => {
   if (!passTrigger.hidden && !event.target.closest('button')) passTrigger.click();
 });
 function ticketRevealed() {
-  return !passAccess.expired() && document.documentElement.classList.contains('destination-revealed') && Date.now() + (previewOffset ?? 0) < passAccess.expiresAt;
+  return Boolean(window.passAccess) && !passAccess.expired() && document.documentElement.classList.contains('destination-revealed') && Date.now() + (previewOffset ?? 0) < passAccess.expiresAt;
 }
 document.getElementById('ticket-word').addEventListener('click', () => {
   if (!ticketRevealed()) return;
@@ -585,6 +620,11 @@ function tick() {
   syncPassAccess();
   const isBirthday = now >= birthdayStart && now < birthdayEnd;
   document.documentElement.classList.toggle('is-tal-birthday', isBirthday);
+  const wish = isBirthday ? 'Happy birthday, beautiful.'
+    : now >= birthdayEnd && now < destinationHideTime ? 'I hope you felt celebrated, beautiful.'
+    : 'Happy birthday in advance, beautiful.';
+  const letterWish = document.getElementById('letter-wish');
+  if (letterWish.textContent !== wish) letterWish.textContent = wish;
   for (const link of document.querySelectorAll('.album-entry')) link.hidden = now < birthdayStart;
   if (isBirthday) return;
   const next = milestones.find(([, time]) => Date.parse(time) > now);
@@ -853,6 +893,7 @@ function continueWithPlaylist() {
 
 enterButton.addEventListener('click', () => {
   if (!invitation.hidden) return;
+  retryPassAccess();
   document.querySelector('#pass > .wrap').prepend(previewPanel);
   document.body.append(musicToggle);
   welcome.hidden = true;
