@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20152f">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Our little universe · For Tal</title>
+  <link rel="stylesheet" href="album.css">
+  <script src="envelope.js" defer></script>
+  <script src="album.js" defer></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div id="dust" aria-hidden="true"></div>
+  <main>
+    <nav class="top" aria-label="Album navigation">
+      <a class="quiet" id="back" href="../"><span aria-hidden="true">‹</span> Birthday card</a>
+      <button class="quiet" id="browse" hidden><span aria-hidden="true">⊞</span> All memories</button>
+    </nav>
+    <section id="entrance" aria-labelledby="album-title">
+      <div class="orbit" aria-hidden="true"><span>✧</span></div>
+      <p class="eyeline">For Tal, with love</p>
+      <h1 id="album-title">Our little <em>universe</em></h1>
+      <p id="invitation">Your birthday album opens December 4.</p>
+      <form id="unlock" hidden>
+        <label for="pin">Enter your six-digit PIN</label>
+        <input id="pin" name="album-pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" autocomplete="off" required>
+        <button class="gold" type="submit">Open our album <span aria-hidden="true">✧</span></button>
+      </form>
+      <p id="unlock-message" role="status"></p>
+    </section>
+    <section id="album" hidden aria-label="Our little universe">
+      <header><p class="eyeline" id="chapter"></p><h1>Our little <em>universe</em></h1></header>
+      <div id="stage" aria-label="Swipe left or right to change memory">
+        <div id="float"><div id="frame"><img id="photo" alt="" draggable="false" hidden><video id="player" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video></div></div>
+        <div class="stage-message" id="stage-message" role="status" hidden></div>
+      </div>
+      <div id="console">
+        <p id="caption" aria-live="polite" aria-atomic="true"></p>
+        <div class="readout"><span id="position"></span><span id="credit"></span></div>
+        <progress id="timer" max="1" value="0" aria-label="Current memory progress"></progress>
+        <div class="controls">
+          <button id="prev" class="step" aria-label="Previous memory">‹</button>
+          <button id="toggle" class="gold">Play album</button>
+          <button id="next" class="step" aria-label="Next memory">›</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="library" aria-labelledby="library-heading">
+    <div class="library-top"><h2 id="library-heading">All memories</h2><button id="close-library" class="quiet">Close</button></div>
+    <div id="tiles"></div>
+  </dialog>
+</body>
+</html>

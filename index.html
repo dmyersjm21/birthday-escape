@@ -208,6 +208,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 .birthday-greeting { display: none; }
 .is-tal-birthday .birthday-greeting { display: block; color: var(--gold); font: italic clamp(18px, 3vw, 24px)/1.35 Georgia, serif; text-align: center; text-wrap: balance; }
 .hero .birthday-greeting { margin: 8px auto 0; }
+.album-entry[hidden]{display:none!important}.hero .album-entry{display:table;margin:12px auto 0;padding:8px 16px;min-height:44px;color:#ffe4b8;border:1px solid #f3cda977;border-radius:100px;background:#2d1836bb;font:italic 18px/1.5 Georgia,serif;text-decoration:none}.album-entry:hover{text-decoration:underline}
 #pass .birthday-greeting { margin: 28px auto 16px; }
 .is-tal-birthday #welcome-countdown, .is-tal-birthday #pass-countdown { display: none; }
 #welcome-countdown { margin-top: 6px; color: #f3d3a7; font: 500 12px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
@@ -399,6 +400,7 @@ html:not(.destination-revealed) #pass .after-reveal,
   <span class="pill">✦ &nbsp; 02 — 06 December 2026</span>
   <div id="welcome-countdown" role="timer" aria-label="Time to the next trip milestone"></div>
   <p class="birthday-greeting"></p>
+  <a hidden class="album-entry" href="album/">Open our birthday album ✧</a>
 </div><p hidden id="phone-setup" role="status"></p><div id="home-preview-slot"></div><div class="welcome-dedication">For you, <span>Tal</span></div><h1><span class="beat-rings" aria-hidden="true" hidden><i></i><i></i><i></i></span>Pack your<br>bags,<br><em>beautiful.</em></h1><p>Five days. Two people. One mystery destination.</p><button class="btn" id="enter-invitation" type="button" aria-controls="invitation-content">Your adventure awaits <span aria-hidden="true">→</span></button><button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button><div class="welcome-sound"><button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" aria-label="Play background music"><span aria-hidden="true">♫</span><span id="music-label">Play music</span></button></div></div></header>
 <dialog id="preview-pin-dialog" aria-labelledby="pin-label"><form id="preview-pin-form">
   <label id="pin-label" for="preview-pin">Enter your preview PIN</label>
@@ -410,7 +412,7 @@ html:not(.destination-revealed) #pass .after-reveal,
 <div class="wrap invitation-tools" id="invitation">
   <button type="button" id="go-home" class="home-link"><span aria-hidden="true">← </span>Home</button>
   <nav class="shortcuts" aria-label="Invitation sections">
-    <a href="#pass">Boarding pass</a><a href="#clues">Clues</a><a href="#pack">Packing list</a><a href="#note">Your letter</a>
+    <a href="#pass">Boarding pass</a><a href="#clues">Clues</a><a href="#pack">Packing list</a><a href="#note">Your letter</a><a hidden class="album-entry" href="album/">Our album ✧</a>
   </nav>
 <button type="button" class="birthday-glow" aria-pressed="false">Birthday Glow · Tap for trouble 😈</button>
   <details class="soundtrack-picker">
@@ -583,6 +585,7 @@ function tick() {
   syncPassAccess();
   const isBirthday = now >= birthdayStart && now < birthdayEnd;
   document.documentElement.classList.toggle('is-tal-birthday', isBirthday);
+  for (const link of document.querySelectorAll('.album-entry')) link.hidden = now < birthdayStart;
   if (isBirthday) return;
   const next = milestones.find(([, time]) => Date.parse(time) > now);
   const label = next ? next[0] : 'Our adventure is complete ♡';
@@ -606,6 +609,15 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 window.addEventListener('pageshow', tick);
+for (const link of document.querySelectorAll('.album-entry')) {
+  link.addEventListener('click', () => {
+    try {
+      if (previewOffset !== null && Date.now() < birthdayStart) sessionStorage.setItem('tal-album-birthday-preview','yes');
+      else sessionStorage.removeItem('tal-album-birthday-preview');
+    } catch {}
+  });
+}
+window.addEventListener('pagehide', () => document.getElementById('soundtrack').pause());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tick();
 });
@@ -865,6 +877,7 @@ function showPreview(scene) {
   tick();
 }
 function endPreview() {
+  try { sessionStorage.removeItem('tal-album-birthday-preview'); } catch {}
   previewOffset = null;
   previewPanel.hidden = true;
   tick();
