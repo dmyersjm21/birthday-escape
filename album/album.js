@@ -5,6 +5,7 @@
   const photo = get('photo');
   const frame = get('float');
   const stage = get('stage');
+  const beatSparks = createAlbumSparkles(get('beat-sparks'));
   const library = get('library');
   const unlock = get('unlock');
   get('back').addEventListener('click',e=>{
@@ -198,7 +199,9 @@
     const maxH = Math.max(1,stage.clientHeight-30);
     const w = Math.min(maxW, maxH*item.w/item.h);
     frame.style.width = Math.round(w)+'px';
-    frame.style.height = Math.round(w*item.h/item.w)+'px';
+    const h = w*item.h/item.w;
+    frame.style.height = Math.round(h)+'px';
+    beatSparks.resize(stage.clientWidth, stage.clientHeight, w, h);
   }
   new ResizeObserver(fit).observe(stage);
   function message(text) {
@@ -215,6 +218,7 @@
     document.body.classList.toggle('is-paused',!running);
   }
   function stopTimer() {
+    beatSparks.clear();
     cancelAnimationFrame(timerFrame);
     timerFrame = 0;
     last = 0;
@@ -244,6 +248,11 @@
       if (last) elapsed += now-last;
       last = now;
       if (elapsed >= photoDuration()) { advance(); return; }
+    }
+    if (player.paused || player.readyState < 2) beatSparks.clear();
+    else {
+      const video = item.kind === 'video';
+      beatSparks.draw(player.currentTime, video ? item.sparkCues : catalog.songs[item.song].sparkCues, video);
     }
     drawProgress();
     timerFrame = requestAnimationFrame(step);

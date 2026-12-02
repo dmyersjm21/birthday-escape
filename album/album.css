@@ -72,3 +72,5 @@ dialog{border:1px solid #c8a4bd7a;background:#271b32;color:var(--cream);padding:
 @keyframes firefly{0%,100%{opacity:.16;transform:translateY(4px) scale(.7)}43%{opacity:.95;transform:translateY(-5px) scale(1.06)}}
 .clip-show #float::after,.clip-show #float::before{opacity:.25;animation:none}
 @media(prefers-reduced-motion:reduce){#float::before,#float::after{animation:none;opacity:.65}}
+
+#beat-sparks{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.stage-message{z-index:3}
