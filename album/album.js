@@ -39,6 +39,27 @@
     get('dust').append(spark);
   }
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function leavePhoto(direction) {
+    stage.querySelector('.memory-echo')?.remove();
+    if (motionQuery.matches || !item || photo.hidden || !photo.complete || frame.style.visibility==='hidden') return;
+    const echo=document.createElement('div');
+    echo.className='memory-echo';
+    echo.setAttribute('aria-hidden','true');
+    echo.style.width=frame.style.width;
+    echo.style.height=frame.style.height;
+    const shell=document.createElement('div');
+    shell.className='memory-image';
+    const image=new Image();
+    image.alt='';
+    image.src=photo.src;
+    shell.append(image);echo.append(shell);stage.append(echo);
+    echo.animate([
+      {opacity:.94,transform:'translate(-50%,-50%) rotate(0deg)'},
+      {opacity:0,transform:'translate(-50%,-53%) rotate('+(-3*direction)+'deg) scale(.94)'}
+    ],{duration:1600,easing:'ease-out',fill:'both'}).finished.then(()=>echo.remove(),()=>echo.remove());
+    return item.asset.file;
+  }
   function cast(direction) {
     const previous = stage.querySelector('.spell');
     if (previous) previous.remove();
@@ -46,10 +67,10 @@
     const tilt=(index%2===0?1:-1)*direction;
     get('frame').getAnimations().forEach(animation=>animation.cancel());
     get('frame').animate([
-      {transform:'perspective(900px) translate3d('+(-11*tilt)+'px,15px,-34px) rotate3d(.25,1,.2,'+(tilt*31)+'deg) rotateZ('+(-tilt*3)+'deg)',opacity:.62},
+      {transform:'perspective(900px) translate3d('+(-11*tilt)+'px,15px,-34px) rotate3d(.25,1,.2,'+(tilt*31)+'deg) rotateZ('+(-tilt*3)+'deg)',opacity:.12},
       {transform:'perspective(900px) translate3d('+(tilt*2)+'px,-4px,3px) rotate3d(.2,1,.1,'+(-tilt*4)+'deg) rotateZ('+(tilt*.7)+'deg)',opacity:1,offset:.72},
       {transform:'perspective(900px) translate3d(0,0,0) rotateY(0deg)'}
-    ],{duration:1100,easing:'cubic-bezier(.22,.65,.3,1)'});
+    ],{duration:2100,easing:'cubic-bezier(.22,.65,.3,1)'});
     const spell = document.createElement('div');
     spell.className = 'spell';
     spell.setAttribute('aria-hidden', 'true');
@@ -157,8 +178,9 @@
     assets.set(asset.file, record);
     return record.promise;
   }
-  function releaseUnused() {
+  function releaseUnused(fadingFile) {
     const keep = new Set([catalog.grid.file, ...Object.values(catalog.songs).map(s => s.asset.file)]);
+    if (fadingFile) keep.add(fadingFile);
     for (const m of catalog.items.slice(index, index+2)) {
       keep.add(m.asset.file);
       if (m.poster) keep.add(m.poster.file);
@@ -183,7 +205,7 @@
     get('stage-message').textContent = text;
     get('stage-message').hidden = !text;
   }
-  const photoDuration = () => (item.seconds || 6)*1000;
+  const photoDuration = () => (item.seconds || 12)*1000;
   function drawProgress() {
     const fraction = item.kind === 'video' ? (player.duration ? player.currentTime/player.duration : 0) : elapsed/photoDuration();
     get('timer').value = Math.max(0, Math.min(1, fraction || 0));
@@ -256,6 +278,7 @@
   async function select(target) {
     if (target<0 || target>=catalog.items.length) return;
     const direction=target<index ? -1 : 1;
+    const fadingFile=leavePhoto(direction);
     const turn=++sequence;
     frame.style.animationDelay=-(target%5)*1.17+'s';
     stopTimer();
@@ -278,19 +301,21 @@
     get('chapter').textContent=item.chapter;
     get('position').textContent=String(index+1).padStart(2,'0')+' / '+catalog.items.length;
     get('credit').textContent=clip ? '♫  Original video sound' : '♫  '+track.credit;
-    get('caption').textContent=item.title || '\u00a0';
+    get('caption').textContent=item.title || '';
+    get('caption').hidden=!item.title;
     get('prev').disabled=index===0; get('next').disabled=index===catalog.items.length-1;
     get('timer').value=0;
     label(); fit();
-    message(clip?'Loading video…':'Loading memory…');
-    releaseUnused();
+    message('');
+    const loadingNotice=setTimeout(()=>{ if (turn===sequence && !ready) message(clip?'Loading video…':'Loading memory…'); },450);
+    releaseUnused(fadingFile);
     const appearance = (async () => {
       const url=await assetURL(clip ? item.poster : item.asset);
       if (turn!==sequence) return;
       if (clip) player.poster=url;
       else {
         photo.src=url;
-        photo.alt=item.title || 'Birthday album photo '+(index+1);
+        photo.alt=item.alt || item.title || 'Birthday album photo '+(index+1);
         await photo.decode();
         if (turn!==sequence) return;
         photo.hidden=false;
@@ -316,7 +341,7 @@
     } catch {
       if (turn!==sequence) return;
       pause(); failed=true; label(); message('This memory didn’t load. Tap Try again or skip ahead.');
-    }
+    } finally { clearTimeout(loadingNotice); }
   }
   function toggle() {
     if (failed) { running=true; select(index); return; }
@@ -353,9 +378,11 @@
     catalog.items.forEach((m,i)=>{
       const btn=document.createElement('button'), n=document.createElement('span');
       btn.type='button'; n.textContent=String(i+1);
-      btn.setAttribute('aria-label',[m.kind==='video'?'Video':'Photo',i+1,m.title].filter(Boolean).join(' '));
-      btn.style.backgroundSize='800% 900%';
-      btn.style.backgroundPosition=(i%8*100/7)+'% '+(Math.floor(i/8)*100/8)+'%';
+      btn.setAttribute('aria-label',[m.kind==='video'?'Video':'Photo',i+1,m.alt || m.title].filter(Boolean).join(' '));
+      const columns=catalog.grid.columns || 8, rows=catalog.grid.rows || 9;
+      const thumb=m.thumbIndex ?? i;
+      btn.style.backgroundSize=(columns*100)+'% '+(rows*100)+'%';
+      btn.style.backgroundPosition=(thumb%columns*100/Math.max(1,columns-1))+'% '+(Math.floor(thumb/columns)*100/Math.max(1,rows-1))+'%';
       btn.append(n);
       if (m.kind==='video') { const icon=document.createElement('b'); icon.textContent='▶'; btn.append(icon); }
       btn.addEventListener('click',()=>{
