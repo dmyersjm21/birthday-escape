@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#20152f">
   <meta name="robots" content="noindex,nofollow">
-  <title>Our little universe · For Tal</title>
-  <link rel="stylesheet" href="album.css?v=gold-beats">
-  <script src="envelope.js?v=carnival-angel" defer></script>
+  <title>Happy Birthday, Tal</title>
+  <link rel="stylesheet" href="album.css?v=gold-greeting">
+  <script src="envelope.js?v=birthday-serenade" defer></script>
   <script src="sparkles.js?v=gold-beats" defer></script>
-  <script src="album.js?v=gold-beats" defer></script>
+  <script src="birthday-title.js?v=gold-greeting" defer></script>
+  <script src="album.js?v=gold-greeting" defer></script>
 </head>
 <body>
   <div class="sky" aria-hidden="true"></div>
@@ -19,10 +20,10 @@
       <a class="quiet" id="back" href="../"><span aria-hidden="true">‹</span> Birthday card</a>
       <button class="quiet" id="browse" hidden><span aria-hidden="true">⊞</span> All memories</button>
     </nav>
-    <section id="entrance" aria-labelledby="album-title">
+    <section id="entrance" aria-label="Birthday album invitation">
       <div class="orbit" aria-hidden="true"><span>✧</span></div>
       <p class="eyeline">For Tal, with love</p>
-      <h1 id="album-title">Our little <em>universe</em></h1>
+      <h1 id="album-title">Happy Birthday, <em>Tal</em></h1>
       <p id="invitation">Your birthday album opens December 4.</p>
       <form id="unlock" hidden>
         <label for="pin">Enter your six-digit PIN</label>
@@ -31,8 +32,8 @@
       </form>
       <p id="unlock-message" role="status"></p>
     </section>
-    <section id="album" hidden aria-label="Our little universe">
-      <header><p class="eyeline" id="chapter"></p><h1>Our little <em>universe</em></h1></header>
+    <section id="album" hidden aria-labelledby="album-title">
+      <header id="album-heading"><p class="eyeline" id="chapter"></p></header>
       <div id="stage" aria-label="Swipe left or right to change memory">
         <div id="float"><div id="frame" class="memory-image"><img id="photo" alt="" draggable="false" hidden><video id="player" playsinline webkit-playsinline preload="metadata" disablepictureinpicture></video></div></div>
         <canvas id="beat-sparks" aria-hidden="true"></canvas>

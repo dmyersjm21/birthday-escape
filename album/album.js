@@ -7,6 +7,7 @@
   const stage = get('stage');
   const beatSparks = createAlbumSparkles(get('beat-sparks'));
   const library = get('library');
+  const greeting = createBirthdayGreeting(get('album-title'), player, library);
   const unlock = get('unlock');
   get('back').addEventListener('click',e=>{
     if (!document.referrer || history.length<2) return;
@@ -149,7 +150,7 @@
         const asset=clip?item.asset:catalog.songs[item.song].asset;
         const url=await assetURL(asset);
         if (sequence!==turn) return;
-        setSource(url,owner,clip?0:positions.get(owner)||0);
+        setSource(url,owner,player.currentTime || item.songStart || (clip ? 0 : positions.get(owner)) || 0);
         ready=true; running=running&&!document.hidden&&!library.open;
         message(''); label();
       } catch {
@@ -208,7 +209,11 @@
     get('stage-message').textContent = text;
     get('stage-message').hidden = !text;
   }
-  const photoDuration = () => (item.seconds || 12)*1000;
+  function photoDuration() {
+    if (Number.isFinite(item.songStart) && !Number.isFinite(catalog.items[index+1]?.songStart) && Number.isFinite(player.duration))
+      return Math.max(.1,player.duration-item.songStart)*1000;
+    return (item.seconds || 12)*1000;
+  }
   function drawProgress() {
     const fraction = item.kind === 'video' ? (player.duration ? player.currentTime/player.duration : 0) : elapsed/photoDuration();
     get('timer').value = Math.max(0, Math.min(1, fraction || 0));
@@ -232,7 +237,7 @@
     label();
   }
   function advance() {
-    if (index < catalog.items.length-1) select(index+1);
+    if (index < catalog.items.length-1) select(index+1,true);
     else {
       pause();
       ended = true;
@@ -245,9 +250,16 @@
     if (!ready || !running || document.hidden || library.open) return;
     if (player.paused || player.readyState < 2) { last=0; }
     else if (item.kind==='photo') {
-      if (last) elapsed += now-last;
-      last = now;
-      if (elapsed >= photoDuration()) { advance(); return; }
+      if (Number.isFinite(item.songStart)) {
+        elapsed = Math.max(0, (player.currentTime - item.songStart) * 1000);
+        const nextStart = catalog.items[index+1]?.songStart;
+        if (Number.isFinite(nextStart) && player.currentTime >= nextStart) { advance(); return; }
+        // The last portrait stays until the recording itself ends.
+      } else {
+        if (last) elapsed += now-last;
+        last = now;
+        if (elapsed >= photoDuration()) { advance(); return; }
+      }
     }
     if (player.paused || player.readyState < 2) beatSparks.clear();
     else {
@@ -259,6 +271,7 @@
   }
   async function playActive() {
     if (!ready || !running || document.hidden || library.open) return;
+    if (player.ended && Number.isFinite(item.songStart)) { finishRecording(); return; }
     const turn = sequence;
     try {
       await player.play();
@@ -270,21 +283,23 @@
       else { running=true; recoverPlayback(); }
     }
   }
+  function seekWhenReady(time) {
+    const turn = sequence;
+    const seek = () => {
+      if (turn === sequence && Number.isFinite(player.duration))
+        player.currentTime = Math.min(time, Math.max(0, player.duration - .1));
+    };
+    if (player.readyState >= 1) seek();
+    else player.addEventListener('loadedmetadata', seek, {once:true});
+  }
   function setSource(url, id, time) {
     player.src=url;
-    player.loop=id.startsWith('song:');
+    player.loop=id.startsWith('song:') && !catalog.songs[item.song].playOnce;
     player.preload='auto';
-    if (time>0) {
-      const restore = () => {
-        if (owner===id && player.getAttribute('src')===url && Number.isFinite(player.duration)) {
-          player.currentTime=Math.min(time, Math.max(0,player.duration-.15));
-        }
-      };
-      player.addEventListener('loadedmetadata',restore,{once:true});
-    }
     player.load();
+    if (time > 0) seekWhenReady(time);
   }
-  async function select(target) {
+  async function select(target, automatic = false) {
     if (target<0 || target>=catalog.items.length) return;
     const direction=target<index ? -1 : 1;
     const fadingFile=leavePhoto(direction);
@@ -295,6 +310,7 @@
     item=catalog.items[index];
     const clip=item.kind==='video';
     const track=catalog.songs[item.song];
+    greeting.setCues(clip ? item.sparkCues : track.sparkCues);
     const nextOwner=clip ? 'video:'+index : 'song:'+item.song;
     const needsSource=owner!==nextOwner || !player.hasAttribute('src') || Boolean(player.error);
     if (needsSource) {
@@ -333,10 +349,13 @@
       fit(); cast(direction);
     })();
     const media = (async () => {
-      if (!needsSource) return;
+      if (!needsSource) {
+        if (!automatic && Number.isFinite(item.songStart)) seekWhenReady(item.songStart);
+        return;
+      }
       const url=await assetURL(clip ? item.asset : track.asset);
       if (turn!==sequence) return;
-      setSource(url, nextOwner, clip ? 0 : positions.get(nextOwner)||0);
+      setSource(url, nextOwner, clip ? 0 : (item.songStart ?? positions.get(nextOwner) ?? 0));
     })();
     try {
       await Promise.all([appearance,media]);
@@ -354,14 +373,23 @@
   }
   function toggle() {
     if (failed) { running=true; select(index); return; }
-    if (ended) { running=true; select(0); return; }
+    if (ended) { positions.clear(); running=true; select(0); return; }
     if (running) { pause(); return; }
     running=true; message(''); label(); playActive();
   }
   get('toggle').addEventListener('click',toggle);
   get('prev').addEventListener('click',()=>select(index-1));
   get('next').addEventListener('click',()=>select(index+1));
-  player.addEventListener('ended',()=>{ if (ready && running && item.kind==='video') advance(); });
+  function finishRecording() {
+    if (!ready || !running) return;
+    if (item.kind === 'video') { advance(); return; }
+    if (Number.isFinite(item.songStart)) {
+      const next = catalog.items.findIndex((m,i) => i > index && !Number.isFinite(m.songStart));
+      if (next >= 0) select(next,true);
+      else advance();
+    }
+  }
+  player.addEventListener('ended', finishRecording);
   player.addEventListener('error',()=>{
     if (!ready || !player.hasAttribute('src') || !item) return;
     recoverPlayback();
@@ -443,6 +471,7 @@
       await openStreamSession();
       field.value=''; field.blur();
       get('entrance').hidden=true; get('album').hidden=false; get('browse').hidden=false;
+      greeting.openAlbum(get('album-heading'));
       running=!document.hidden;
       select(0);
     } catch { status.textContent='The album couldn’t open. Refresh and try again.'; }
