@@ -54,7 +54,8 @@ dialog{border:1px solid #c8a4bd7a;background:#271b32;color:var(--cream);padding:
 @media(prefers-reduced-motion:reduce){#float,#dust i{animation:none}#dust i{opacity:.55}}
 
 .spell{pointer-events:none;position:absolute;inset:0;overflow:visible}.spell i{position:absolute;top:50%;left:50%;font:15px/1 Georgia,serif;color:#fff0b6;text-shadow:0 0 4px #fff6cb,0 0 10px #ffb55c;opacity:0;animation:cast .9s ease-out var(--delay) both}
-@keyframes cast{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(.1)}22%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.12)}100%{opacity:0;transform:translate(calc(var(--x) + 7px),calc(var(--y) - 16px)) scale(.4)}}
+.spell i.accent{--initial-opacity:1;--initial-scale:.95}
+@keyframes cast{0%{opacity:var(--initial-opacity,0);transform:translate(var(--x),var(--y)) scale(var(--initial-scale,.1))}22%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.12)}100%{opacity:0;transform:translate(calc(var(--x) + 7px),calc(var(--y) - 16px)) scale(.4)}}
 
 #stage{perspective:1100px}
 #float{transform-style:preserve-3d;animation:leaf-drift 12s cubic-bezier(.45,0,.5,1) infinite}

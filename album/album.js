@@ -3,7 +3,7 @@
   const get = id => document.getElementById(id);
   const player = get('player');
   let photo = get('photo');
-  let shown = null, effectsAt = Infinity;
+  let shown = null, preparedPhoto = null;
   const cutout = createCutoutVideo(get('dance-film'), player);
   const frame = get('float');
   const stage = get('stage');
@@ -20,7 +20,7 @@
   const assets = new Map();
   const positions = new Map();
   let catalog, mediaKey, item, index = 0, sequence = 0, owner = '';
-  let primaryCount = 0;
+  let primaryCount = 0, cueTimer = 0;
   let ready = false, running = false, ended = false, failed = false, resumeLibrary = false;
   let elapsed = 0, last = 0, timerFrame = 0, starting = false, gridURL;
   let preview = false;
@@ -63,16 +63,20 @@
     const spell = document.createElement('div');
     spell.className = 'spell';
     spell.setAttribute('aria-hidden', 'true');
+    const radiusX = frame.offsetWidth / 2 + 9;
+    const radiusY = frame.offsetHeight / 2 + 6;
     for (let i = 0; i < 22; i++) {
       const p = i / 21;
       const t = p * Math.PI * 1.28 - .56;
       const star = document.createElement('i');
-      star.textContent = i % 4 === 0 ? '✦' : '·';
-      const x = (direction < 0 ? -1 : 1) * Math.sin(t) * (frame.offsetWidth / 2 + 9);
-      const y = Math.cos(t) * (frame.offsetHeight / 2 + 6);
+      const accent = i % 4 === 0;
+      if (accent) star.className = 'accent';
+      star.textContent = accent ? '✦' : '·';
+      const x = (direction < 0 ? -1 : 1) * Math.sin(t) * radiusX;
+      const y = Math.cos(t) * radiusY;
       star.style.setProperty('--x', x + 'px');
       star.style.setProperty('--y', y + 'px');
-      star.style.setProperty('--delay', (i * 29) + 'ms');
+      star.style.setProperty('--delay', (accent ? 0 : i * 15) + 'ms');
       spell.append(star);
     }
     stage.append(spell);
@@ -168,6 +172,24 @@
     assets.set(asset.file, record);
     return record.promise;
   }
+  // Decode the next slide ahead of its musical cue, including the first frame on Safari.
+  function preparePhoto(asset) {
+    if (preparedPhoto?.file === asset.file) return preparedPhoto;
+    const record = {file:asset.file, image:null};
+    record.promise = assetURL(asset).then(async url => {
+      const image = new Image();
+      image.draggable = false;
+      image.src = url;
+      await image.decode();
+      record.image = image;
+      return image;
+    }).catch(error => {
+      if (preparedPhoto === record) preparedPhoto = null;
+      throw error;
+    });
+    preparedPhoto = record;
+    return record;
+  }
   function releaseUnused(displayedFile) {
     const keep = new Set([catalog.grid.file, ...Object.values(catalog.songs).map(s => s.asset.file)]);
     if (displayedFile) keep.add(displayedFile);
@@ -211,7 +233,24 @@
     get('toggle').textContent = failed ? 'Try again' : ended ? 'Replay album' : running ? 'Pause' : (item?.kind==='video' ? 'Play video' : 'Play album');
     document.body.classList.toggle('is-paused',!running);
   }
+  // A busy animation frame on a phone can arrive after the audio has crossed a cut.
+  // Wake on the media deadline too, and always check the player's actual position.
+  function schedulePhotoCut() {
+    clearTimeout(cueTimer);
+    if (!ready || !running || document.hidden || library.open || player.paused ||
+        player.seeking || player.readyState < 2 || !Number.isFinite(item?.songStart)) return;
+    const next = catalog.items[index + 1]?.songStart;
+    if (!Number.isFinite(next)) return;
+    const remaining = next - player.currentTime;
+    if (remaining <= 0) {
+      advance();
+      return;
+    }
+    cueTimer = setTimeout(schedulePhotoCut, Math.max(12, remaining * 1000 / (player.playbackRate || 1)));
+  }
+  for (const event of ['playing','seeked','ratechange']) player.addEventListener(event,schedulePhotoCut);
   function stopTimer() {
+    clearTimeout(cueTimer);
     beatSparks.clear();
     cancelAnimationFrame(timerFrame);
     timerFrame = 0;
@@ -251,7 +290,7 @@
       }
     }
     if (item.cutout) cutout.draw();
-    if (player.paused || player.readyState < 2 || now < effectsAt) beatSparks.clear();
+    if (player.paused || player.readyState < 2) beatSparks.clear();
     else {
       const video = item.kind === 'video';
       beatSparks.draw(player.currentTime, video ? item.sparkCues : catalog.songs[item.song].sparkCues, video);
@@ -265,7 +304,10 @@
     const turn = sequence;
     try {
       await player.play();
-      if (turn===sequence && running && !timerFrame) timerFrame=requestAnimationFrame(step);
+      if (turn===sequence && running) {
+        if (!timerFrame) timerFrame=requestAnimationFrame(step);
+        schedulePhotoCut();
+      }
     } catch (error) {
       if (turn!==sequence || error.name==='AbortError' || recovering || !ready) return;
       if(error.name==='NotAllowedError') pause();
@@ -293,7 +335,6 @@
     if (target<0 || target>=catalog.items.length) return;
     const direction=target<index ? -1 : 1;
     const turn=++sequence;
-    effectsAt=Infinity;
     stage.querySelector('.spell')?.remove();
     frame.style.animationDelay=-(target%5)*1.17+'s';
     stopTimer();
@@ -338,17 +379,21 @@
     message('');
     const loadingNotice=setTimeout(()=>{ if (turn===sequence && !ready) message(clip?'Loading video…':'Loading memory…'); },450);
     releaseUnused(shown?.asset.file);
+    const artwork = !clip || item.cutout ? preparePhoto(clip ? item.poster : item.asset) : null;
+    const timedPhoto = !clip && !needsSource && Number.isFinite(item.songStart);
+    const holdForArt = timedPhoto && !artwork.image;
+    // On a slow connection, hold at the cut and resume from that cue with the new photo.
+    if (holdForArt && !player.paused) player.pause();
     const appearance = (async () => {
-      const url=await assetURL(clip ? item.poster : item.asset);
-      if (turn!==sequence) return;
-      if (clip && !item.cutout) player.poster=url;
-      else {
-        const nextPhoto=new Image();
-        nextPhoto.draggable=false;
+      if (!artwork) {
+        const url = await assetURL(item.poster);
+        if (turn !== sequence) return;
+        player.poster = url;
+      } else {
+        const nextPhoto = artwork.image || await artwork.promise;
+        if (turn !== sequence) return;
+        if (timedPhoto && (!automatic || holdForArt)) seekWhenReady(item.songStart);
         nextPhoto.alt=item.alt || item.title || 'Birthday album photo '+(index+1);
-        nextPhoto.src=url;
-        await nextPhoto.decode();
-        if (turn!==sequence) return;
         nextPhoto.id='photo';
         photo.replaceWith(nextPhoto);
         photo=nextPhoto;
@@ -362,16 +407,13 @@
       fit();
       cast(direction,automatic);
       releaseUnused();
-      // Allow a painted frame before the entrance or beat particles can appear.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if (turn!==sequence) return;
-        effectsAt=performance.now()+180;
-        setTimeout(()=>{if (turn===sequence) showPhotoSparks(direction);},180);
-      }));
+      // Paint the incoming portrait, caption and first gold accents together.
+      // The film has its own fireworks, already timed to its soundtrack.
+      if (keepPhoto) showPhotoSparks(direction);
     })();
     const media = (async () => {
       if (!needsSource) {
-        if (!automatic && (clip || Number.isFinite(item.songStart))) seekWhenReady(clip ? 0 : item.songStart);
+        if (!automatic && clip) seekWhenReady(0);
         return;
       }
       const url=await assetURL(clip ? item.asset : track.asset);
@@ -385,7 +427,8 @@
       if (running) playActive();
       const next=catalog.items[index+1];
       if (next && !navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType||'')) {
-        assetURL(next.asset).catch(()=>{});
+        if (next.kind==='photo') preparePhoto(next.asset).promise.catch(()=>{});
+        else assetURL(next.asset).catch(()=>{});
       }
     } catch {
       if (turn!==sequence) return;
