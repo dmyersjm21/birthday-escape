@@ -28,7 +28,7 @@
   function checkDate() {
     if (Date.now() < opening && !preview) return;
     unlock.hidden = false;
-    get('invitation').textContent = 'A birthday album for you, Tal.';
+    get('invitation').textContent = 'I’ve been waiting to give you this. ♡';
     clearInterval(dateClock);
   }
   const dateClock = setInterval(checkDate, 1000);
@@ -543,7 +543,7 @@
     if (starting || (Date.now()<opening && !preview)) return;
     starting=true;
     const submit=unlock.querySelector('button'), field=get('pin'), status=get('unlock-message');
-    submit.disabled=true; status.textContent='Opening your album…';
+    submit.disabled=true; status.textContent='Unwrapping your surprise…';
     // Prime this same inline element while Safari still has the tap.
     player.src='silence.m4a';
     player.play().catch(()=>{});
@@ -553,7 +553,7 @@
       const wrap=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unbase(box.salt),iterations:box.rounds},seed,{name:'AES-GCM',length:256},false,['decrypt']);
       let plain;
       try { plain=await decrypt(wrap,unbase(box.payload)); }
-      catch { status.textContent='That PIN didn’t open the album. Try again.'; field.select(); return; }
+      catch { status.textContent='That PIN didn’t work. Try again.'; field.select(); return; }
       catalog=JSON.parse(new TextDecoder().decode(plain));
       const firstBonus=catalog.items.findIndex(memory=>memory.bonus);
       primaryCount=firstBonus<0 ? catalog.items.length : firstBonus;
@@ -563,7 +563,7 @@
       field.value=''; field.blur();
       running=!document.hidden;
       await select(0);
-    } catch { status.textContent='The album couldn’t open. Refresh and try again.'; }
+    } catch { status.textContent='Something went wrong. Refresh and try again.'; }
     finally { starting=false; submit.disabled=false; }
   });
 })();
